@@ -1,0 +1,15 @@
+name: Feedback on the app
+description: Tell us how Fynero worked for you (no secrets, no real financial data)
+body:
+  - type: dropdown
+    id: device
+    attributes: { label: Where did you use it?, options: [iPhone, Android, Windows, Mac, Other] }
+  - type: dropdown
+    id: setup
+    attributes: { label: How did hosting it yourself go?, options: [Easy, A few bumps, I got stuck, I did not try] }
+  - type: textarea
+    id: confusing
+    attributes: { label: What was confusing or broken? }
+  - type: textarea
+    id: wish
+    attributes: { label: Do you need a real Android or Windows app, or is the installed web app enough? What would you improve? }

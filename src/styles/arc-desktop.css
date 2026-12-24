@@ -1,0 +1,140 @@
+/* ============ Fynero v8.6 · computer layer ============
+   Desktop option A: a slim coloured icon rail, a card-coloured band on Home, three columns (card + usage | bills + actions + coming up |
+   transactions). Every rule here sits inside a min-width: 980px query, so phones never see any of it. */
+
+@media (min-width: 980px) {
+  /* a faint wash of the open card's colour behind everything, like the header colour on the phone */
+  .app { background-image: radial-gradient(1100px 420px at 88% -6%, color-mix(in srgb, var(--b1) 11%, transparent), transparent 70%); }
+  .stage { padding-left: 124px; }
+
+  /* ---------- rail: slim, coloured by the card, icon above its name ---------- */
+  .rail { width: 92px; padding: 16px 0 14px; align-items: center; gap: 4px; border-right: 0; color: #fff; overflow: hidden;
+    background:
+      radial-gradient(circle at 125% -4%, rgba(255, 255, 255, .2) 0 30%, transparent 31%),
+      repeating-radial-gradient(circle at 125% -4%, rgba(255, 255, 255, .07) 0 1px, transparent 1px 20px),
+      linear-gradient(185deg, var(--b1) 0%, var(--b2) 58%, var(--b3) 100%);
+    box-shadow: 14px 0 30px -22px var(--b3); }
+  .rail-brand { padding: 0 0 10px; justify-content: center; }
+  .rail-brand img { width: 42px; height: 42px; border-radius: 13px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .4), 0 8px 16px -8px rgba(0, 0, 0, .5); }
+  .rail-add { width: 46px; height: 46px; flex: none; border-radius: 50%; display: grid; place-items: center; margin: 2px 0 10px; background: #fff; color: var(--b2);
+    box-shadow: 0 12px 22px -10px rgba(0, 0, 0, .55); transition: transform .16s var(--ease); }
+  .rail-add:hover { transform: translateY(-1px); }
+  .rail-add:active { transform: scale(.92); }
+  .rail-i { flex-direction: column; justify-content: center; gap: 4px; width: 72px; height: auto; padding: 9px 0 8px; border-radius: 16px; font-size: 11.5px; font-weight: 650; letter-spacing: -.005em; color: rgba(255, 255, 255, .84); }
+  .rail-i svg { width: 22px; height: 22px; }
+  .rail-i svg, .rail-i > span:not(.dock-lens) { position: relative; }
+  .rail .rail-i:hover { color: #fff; background: rgba(255, 255, 255, .14); }
+  .rail .rail-i.on { color: var(--b2); background: transparent; }
+  .rail .rail-i .dock-lens { inset: 0; border-radius: 16px; background: #fff; box-shadow: 0 10px 18px -10px rgba(0, 0, 0, .5); }
+  .rail .upd-dot.rail { position: absolute; top: 7px; right: 14px; margin: 0; box-shadow: 0 0 0 2px var(--b2); }
+  .rail-keys { margin: 0; text-align: center; font-size: 10.5px; line-height: 2; color: rgba(255, 255, 255, .72); }
+  .rail-i:focus-visible, .rail-add:focus-visible, .dband-pager button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  kbd { font: 650 10.5px/1 var(--font); padding: 2px 5px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, .42); background: rgba(255, 255, 255, .14); color: inherit; }
+}
+
+@media (min-width: 980px) and (min-height: 600px) {
+  .stage { padding: 0 28px 0 120px; }
+
+  /* ---------- Home band: the open card's name, what is left to spend, and the pager ---------- */
+  .dband { flex: none; display: flex; align-items: center; gap: 16px; margin-bottom: 0; padding: 11px 18px; border-radius: 22px; }
+  .dband-card .mini-card { width: 54px; border-radius: 7px; box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(255, 255, 255, .22); }
+  .dband-card .mini-card::after, .dband-card .mini-card b { display: none; }
+  .dband-name { flex: 1 1 auto; min-width: 0; }
+  .dband-name h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; color: #fff; }
+  .dband-sub { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 13px; color: rgba(255, 255, 255, .8); min-width: 0; }
+  .dband-amt { flex: none; text-align: right; line-height: 1.1; }
+  .dband-amt > span { display: block; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .8); }
+  .dband-amt b { font-size: 25px; font-weight: 700; letter-spacing: -.025em; color: #fff; white-space: nowrap; }
+  .dband-pager { flex: none; display: flex; align-items: center; gap: 6px; }
+  .dband-pager button { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .24); transition: transform .15s var(--ease), opacity .2s; }
+  .dband-pager button:active { transform: scale(.92); }
+  .dband-pager button[disabled] { opacity: .35; pointer-events: none; }
+  .dband-pager .dband-pos { width: auto; min-width: 66px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 700; letter-spacing: .01em; }
+  .dband-keys { display: inline-flex; gap: 3px; margin-left: 4px; color: rgba(255, 255, 255, .82); }
+
+  /* ---------- three columns on Home; two when the window is narrower ---------- */
+  .dh-cols { display: grid; grid-template-columns: minmax(0, clamp(400px, 40%, 520px)) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; align-items: stretch; }
+  .dh-left { display: flex; flex-direction: column; gap: 12px; }
+  .dh-c1, .dh-c2 { display: flex; flex-direction: column; gap: 10px; }
+  .dh .usage2, .dh .tile2, .dh .coming { background: linear-gradient(180deg, color-mix(in srgb, var(--a) 6%, var(--s1)), var(--s1) 70%); }
+  .dh .a2 > span { border-color: color-mix(in srgb, var(--a) 22%, var(--line)); }
+
+  /* Coming up: unpaid bills, soonest first */
+  .coming { border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 22px; box-shadow: var(--soft); padding: 12px 10px 8px; }
+  .coming-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 6px 6px; }
+  .coming-h h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+  .coming-h span { font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .coming-none { display: flex; align-items: center; gap: 8px; padding: 8px 6px 10px; font-size: 13px; color: var(--muted); }
+  .coming-none svg { color: var(--good); flex: none; }
+  .coming-r { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 6px; border-radius: 14px; text-align: left; transition: background .15s; }
+  .coming-r:hover { background: var(--s2); }
+  .coming-r.on { background: color-mix(in srgb, var(--a) 10%, var(--s1)); }
+  .coming-r:focus-visible { outline: 2px solid var(--a); outline-offset: 1px; }
+  .coming-r .mini-card { width: 40px; flex: none; border-radius: 5px; }
+  .coming-r .mini-card::after, .coming-r .mini-card b { display: none; }
+  .coming-t { flex: 1; min-width: 0; line-height: 1.25; }
+  .coming-t b { display: block; font-size: 13.5px; font-weight: 650; color: var(--ink); }
+  .coming-t small { display: block; font-size: 12px; color: var(--muted); font-weight: 550; }
+  .coming-v { flex: none; text-align: right; line-height: 1.3; }
+  .coming-v b { display: block; font-size: 14px; font-weight: 700; color: var(--ink); }
+  .coming-v em { display: inline-block; font-style: normal; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+    color: color-mix(in srgb, var(--c) 78%, var(--ink)); background: color-mix(in srgb, var(--c) 15%, transparent); }
+}
+
+/* wide windows: card + usage, bills + actions + coming up, and transactions each get their own column and scroll on their own */
+@media (min-width: 1180px) and (min-height: 600px) {
+  .dh-cols { grid-template-columns: minmax(0, .95fr) minmax(0, .85fr) minmax(0, 1.2fr); }
+  .dh-left { display: contents; }
+  .dh .deck { width: 100%; }
+  .dh .deck-card { width: 88%; margin-left: -44%; }
+  .dh-c1, .dh-c2 { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 10px 14px; margin: -4px -10px -14px; scrollbar-width: none; }
+  .dh-c1::-webkit-scrollbar, .dh-c2::-webkit-scrollbar { display: none; }
+}
+
+/* expanded (full-screen) windows: let the content use more of the width instead of leaving wide empty sides */
+@media (min-width: 1900px) and (min-height: 600px) {
+  .page { max-width: 1840px; }
+}
+
+/* ---- computer layout: round 8.7 fixes ---- */
+@media (min-width: 980px) and (min-height: 600px) {
+  /* Credit cards / Savings switch: frosted-glass tile with a solid button tile inside, like the phone header */
+  .kind-top .kt-seg.seg {
+    padding: 3px; border-radius: 17px; gap: 2px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--b1) 20%, rgba(255, 255, 255, .55)), color-mix(in srgb, var(--b2) 14%, rgba(255, 255, 255, .42)));
+    border: 1px solid rgba(255, 255, 255, .75);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+    box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--b3) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .85);
+  }
+  .kind-top .kt-seg .seg-i { min-height: 34px; border-radius: 13px; font-weight: 650; color: color-mix(in srgb, var(--b3) 62%, var(--ink)); }
+  .kind-top .kt-seg .seg-i.on { color: var(--b2) !important; }
+  .kind-top .kt-seg .seg-i .muted { color: inherit; opacity: .7; }
+  .kind-top .kt-seg .seg-pill { border-radius: 13px; background: #fff; box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--b3) 80%, transparent), 0 0 0 .5px rgba(16, 24, 40, .05); }
+  :root[data-theme='dark'] .kind-top .kt-seg.seg { background: linear-gradient(135deg, color-mix(in srgb, var(--b1) 26%, rgba(255, 255, 255, .06)), rgba(255, 255, 255, .05)); border-color: rgba(255, 255, 255, .16); box-shadow: 0 10px 24px -16px #000, inset 0 1px 0 rgba(255, 255, 255, .12); }
+  :root[data-theme='dark'] .kind-top .kt-seg .seg-i { color: rgba(255, 255, 255, .78); }
+  :root[data-theme='dark'] .kind-top .kt-seg .seg-i.on { color: var(--b2) !important; }
+
+  /* Bills: the filter panel sits in the right column under the top bar (it was pulled up and cut off) */
+  .page.bills { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(340px, 34%, 440px)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "band filter" "list filter"; column-gap: 16px; row-gap: 12px; align-items: start; }
+  .page.bills > .band { grid-area: band; }
+  .page.bills > .bfilter { grid-area: filter; margin: 0; position: sticky; top: 0; }
+  .page.bills > .blist { grid-area: list; }
+  .page.bills > .bshare { grid-area: list; align-self: end; position: sticky; bottom: 0; z-index: 4; }
+
+  /* v8.9: an opened transactions list stays inside its own pane. Heading, tabs and note keep their size (they used to be squeezed
+     and covered by the rows); only the rows scroll, and "Show more / Show fewer" is pinned under them */
+  .fill > .actv > :not(.act-scroll) { flex: none; }
+  .actv .act-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 4px 2px; }
+  .actv .act-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .actv .act-foot-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .actv .act-foot .more-link { width: auto; padding: 8px 14px; border: 0; border-radius: 999px; font-size: 14px; background: color-mix(in srgb, var(--a) 13%, var(--s1)); }
+}
+
+/* v8.8: People on a computer = list on the left, the chosen person's page on the right */
+@media (min-width: 980px) {
+  .page.people .pp-split { display: grid; grid-template-columns: minmax(330px, 420px) minmax(0, 1fr); gap: 18px; align-items: start; margin-top: -26px; position: relative; z-index: 3; }
+  .page.people .pp-split > .pp-list { margin-top: 0; }
+  .page.people .pp.sel { box-shadow: 0 0 0 2px var(--pc), 0 10px 24px -14px var(--pc); }
+  .page.people .pp-pane { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line); box-shadow: 0 14px 32px -22px rgba(0, 0, 0, .35); min-width: 0; }
+  .page.people .pp-pane .sel-bar { bottom: 8px; }
+}
