@@ -1,7 +1,7 @@
 {
   "name": "fynero",
   "private": true,
-  "version": "5.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -25,6 +25,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",

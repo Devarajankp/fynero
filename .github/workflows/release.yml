@@ -1,0 +1,33 @@
+name: Release
+# Only for the original Fynero repository. Push a tag like v1.1.0 to publish a release.
+on:
+  push:
+    tags: ['v*.*.*']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'Devarajankp/fynero'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - name: Tag, package.json and .fynero-version must agree
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          [ "$v" = "$(node -p "require('./package.json').version")" ] || { echo "::error::package.json version does not match the tag"; exit 1; }
+          [ "$v" = "$(tr -d '[:space:]' < .fynero-version)" ] || { echo "::error::.fynero-version does not match the tag"; exit 1; }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Cut release notes from CHANGELOG.md
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\[?"v"\\]?" {f=1; next} f && /^## / {exit} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $v"; exit 1; }
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" --title "Fynero $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

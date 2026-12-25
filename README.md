@@ -43,6 +43,10 @@ A private credit-card and savings tracker that you host yourself. It works as an
 
 About 40 minutes, free tiers only. Follow [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md). In short: click **Use this template** to get a private copy, create a Supabase project and run one SQL file, paste two public values into `public/config.js`, and deploy on Vercel.
 
+## Getting updates
+
+Your copy checks for new releases every week and opens a pull request that you review and merge. Your own settings (`public/config.js`) are never touched. See [docs/UPDATING.md](docs/UPDATING.md). Release history: [CHANGELOG.md](CHANGELOG.md).
+
 ## Try it before you host it
 
 A browser demo with sample data is planned. Until then, the tour above shows every main screen.
@@ -59,6 +63,8 @@ npm run build
 Vite, React 19, TypeScript, Zustand, Supabase, Workbox. Start with [CLAUDE.md](CLAUDE.md) for the layout and the rules that must not be broken. The billing logic is in `src/lib/cycle.ts` and is covered by tests.
 
 Using an AI coding agent? Give it this repository. It reads `CLAUDE.md` and the skills in `.claude/skills/`: `fynero-setup` walks you through hosting, `fynero-safety-check` checks your copy for leaked keys, `fynero-dev` helps change the code. The skills contain no personal data or keys.
+
+Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md). How your data is protected: [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md).
 
 ## Feedback wanted
 

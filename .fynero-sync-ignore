@@ -1,0 +1,7 @@
+# Files and folders listed here are never changed by automatic Fynero updates.
+# One path per line. A path ending in / means the whole folder.
+# public/config.js, .env files and .github/workflows/ are always protected; no need to list them.
+#
+# Example: you restyled the home screen and want to keep it exactly as it is.
+# src/pages/Home.tsx
+# src/my-extras/

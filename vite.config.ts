@@ -2,8 +2,12 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
+import pkg from './package.json';
 
-const build = { v: '8.9', t: new Date().toISOString(), sha: ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) };
+/** The Fynero release number lives in package.json (and .fynero-version, kept equal by tests). */
+const releaseVersion: string = pkg.version;
+
+const build = { v: releaseVersion, t: new Date().toISOString(), sha: ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.VERCEL_GIT_COMMIT_SHA ?? '').slice(0, 7) };
 
 /** Writes version.json next to the app so a running copy can tell that a newer build is online. */
 const versionFile = (): Plugin => ({
