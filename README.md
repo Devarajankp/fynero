@@ -58,7 +58,7 @@ npm run build
 
 Vite, React 19, TypeScript, Zustand, Supabase, Workbox. Start with [CLAUDE.md](CLAUDE.md) for the layout and the rules that must not be broken. The billing logic is in `src/lib/cycle.ts` and is covered by tests.
 
-Using an AI coding agent? Give it this repository. It reads `CLAUDE.md` and the skills in `.claude/skills/`: `fynero-setup` walks you through hosting, `fynero-dev` helps change the code. The skills contain no personal data or keys.
+Using an AI coding agent? Give it this repository. It reads `CLAUDE.md` and the skills in `.claude/skills/`: `fynero-setup` walks you through hosting, `fynero-safety-check` checks your copy for leaked keys, `fynero-dev` helps change the code. The skills contain no personal data or keys.
 
 ## Feedback wanted
 
