@@ -33,7 +33,7 @@ Rule of thumb: if it says secret, it never goes into a file in your GitHub repos
 ## 2. Get your own private copy of the code
 
 On the Fynero GitHub page click **Use this template** → **Create a new repository** → set it to **Private**.
-(A fork of a public repository is public, so a template copy is the safer choice for personal use. If you only want to contribute changes, fork instead and run `git update-index --skip-worktree public/config.js` so your keys never reach a pull request.)
+(Why template and not fork? Read [Fork or template?](UPDATING.md#fork-or-template). A fork of a public repository is public, so a template copy is the safer choice for personal use. If you only want to contribute changes, fork instead and run `git update-index --skip-worktree public/config.js` so your keys never reach a pull request.)
 
 ## 3. Create the database (Supabase)
 
@@ -131,7 +131,7 @@ Fill this in once and keep it in your password manager, not in GitHub.
 ## 12. Backups and updates
 
 - Backup: Settings → Your data → Backup (encrypted file). Do this before every update and any big change.
-- Update: pull the new version of the template (`git remote add upstream <template url>`, `git pull upstream main`), re-run `supabase/01_schema.sql` once if the release notes say the schema changed, and let Vercel redeploy.
+- Update: your copy checks for new Fynero releases every Monday and opens a pull request for you to review. One setting must be on once: see [UPDATING.md](UPDATING.md). If the release notes say the database changed, run `supabase/01_schema.sql` again in the SQL Editor (it is safe to repeat), then merge and let Vercel redeploy.
 
 ## Something went wrong
 

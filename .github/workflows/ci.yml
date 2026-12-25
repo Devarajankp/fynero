@@ -1,12 +1,41 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm test
       - run: npm run build
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      # Fails on high or critical advisories in anything that ships or builds the app.
+      - run: npm audit --audit-level=high
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with: { persist-credentials: false }
+      # No third-party action: a plain search for secret-key shapes. Public values in public/config.js are fine.
+      - name: Look for secret keys in tracked files
+        run: |
+          if git grep -nIE "sb_secret_|-----BEGIN [A-Z ]*PRIVATE KEY-----|VAPID_PRIVATE_KEY *[:=] *['\"][A-Za-z0-9_-]{20,}|CRON_SECRET *[:=] *['\"][^'\"]{8,}|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}" -- . ':!docs' ':!tests' ':!supabase' ':!.github' ':!.claude' | sed -E 's/^([^:]+:[0-9]+):.*/\1: possible secret (value hidden)/' | grep .; then
+            echo "::error::Possible secret found. Remove it and rotate the key (see docs/SELF_HOSTING.md, 'If a key ever leaks')."; exit 1
+          fi
