@@ -43,9 +43,9 @@ describe('end to end on throwaway repos', () => {
     sh(mine, 'add', '-A'); sh(mine, 'commit', '-qm', 'my edits');
     // upstream releases 1.1.0
     put(up, { '.fynero-version': '1.1.0\n', 'public/config.js': '// new setting\n', 'a.txt': lines(20, { 5: 'NEW a' }), 'b.txt': lines(20, { 19: 'NEW end' }), 'c.txt': lines(5, { 2: 'THEIRS c' }), 'gone.txt': null, 'new.txt': 'hi\n', '.github/workflows/ci.yml': 'v2\n', 'supabase/01_schema.sql': '-- 2\n' });
-    sh(up, 'add', '-A'); sh(up, 'commit', '-qm', 'v1.1'); sh(up, 'tag', 'v1.1.0');
+    sh(up, 'add', '-A'); sh(up, 'commit', '-qm', 'v1.1'); sh(up, 'tag', 'V1.1.0');
 
-    const env = { ...process.env, UPSTREAM_URL: up, LATEST_TAG: 'v1.1.0', RELEASE_NOTES: 'Breaking: none really', DRY_RUN: '1', PR_BODY_FILE: body, GITHUB_REPOSITORY: 'someone/their-copy' };
+    const env = { ...process.env, UPSTREAM_URL: up, LATEST_TAG: 'V1.1.0', RELEASE_NOTES: 'Breaking: none really', DRY_RUN: '1', PR_BODY_FILE: body, GITHUB_REPOSITORY: 'someone/their-copy' };
     const out = execFileSync('node', [join(process.cwd(), 'scripts/upstream-sync.mjs')], { cwd: mine, env, encoding: 'utf8' });
     expect(out).toContain('v1.0.0 -> v1.1.0');
 
