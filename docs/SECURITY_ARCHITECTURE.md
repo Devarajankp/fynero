@@ -40,4 +40,4 @@ Every push runs tests, a production build, a dependency audit (fails on high or 
 ## Known limits
 
 - Fynero is a personal tracker, not a bank-grade system. You are responsible for your Supabase and Vercel account security (strong password, two-factor sign-in).
-- Four moderate advisories remain in build-time tooling (`workbox-build` → `glob`/`minimatch`). They do not ship in the app. They will be cleared when upstream releases a fix.
+- One moderate advisory remains in build-time tooling (`workbox-build` → `glob`, an aborted file search keeps running). It is not shipped in the app and needs a major `glob` upgrade that `workbox-build` does not support yet. `minimatch` is pinned to a fixed version through `overrides` in `package.json`.

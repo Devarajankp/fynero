@@ -43,5 +43,10 @@
   },
   "engines": {
     "node": ">=20.19.0"
+  },
+  "overrides": {
+    "glob": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
