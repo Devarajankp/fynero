@@ -29,3 +29,5 @@ Ask for the exact message or a screenshot with secrets covered. Use the troubles
 ## Finish
 
 Help them fill in the "Keep a record of your setup" table (without secrets), remind them to take an encrypted backup, and to turn off public sign-ups in Supabase if they have not.
+
+Then offer to run the `fynero-safety-check` skill for a read-only check that no key leaked and the database rules are on.
