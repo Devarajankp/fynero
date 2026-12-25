@@ -11,7 +11,7 @@ Versions follow [semver](https://semver.org): **MAJOR** breaking, **MINOR** feat
 5. Tag the merge commit and push the tag: `git tag vX.Y.Z && git push origin vX.Y.Z` (or create the release in the GitHub web page with a new tag on `main`).
 6. The **Release** workflow checks the numbers match, runs tests and the build, and publishes the release using the changelog section as notes.
 
-Never move or re-use a tag. If a release is wrong, ship a new patch.
+Use a lowercase `v` (`v1.2.3`). The release workflow only starts for lowercase tags. Never move or re-use a tag. If a release is wrong, ship a new patch.
 
 ## Release notes headings
 

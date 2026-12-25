@@ -121,12 +121,12 @@ async function main() {
 
   if (repo && repo.toLowerCase() === upstream.toLowerCase()) { console.log('This is the original repository. Nothing to update.'); return; }
   if (!existsSync('.fynero-version')) throw new Error('.fynero-version is missing. It records which release your copy started from (see docs/UPDATING.md).');
-  const from = readFileSync('.fynero-version', 'utf8').trim().replace(/^v/, '');
+  const from = readFileSync('.fynero-version', 'utf8').trim().replace(/^v/i, '');
 
   let release = null;
   if (process.env.LATEST_TAG) release = { tag_name: process.env.LATEST_TAG, body: process.env.RELEASE_NOTES ?? '' };
   else { release = await api(`/repos/${upstream}/releases/latest`, token); }
-  const to = release.tag_name.replace(/^v/, '');
+  const to = release.tag_name.replace(/^v/i, '');
   if (!isNewer(to, from)) { console.log(`Up to date (v${from}).`); out('updated', 'false'); return; }
   console.log(`Update available: v${from} -> v${to}`);
 
@@ -139,8 +139,12 @@ async function main() {
   const scratch = mkdtempSync(join(tmpdir(), 'fynero-up-'));
   try {
     git(['init', '-q'], { cwd: scratch });
-    for (const t of [`v${from}`, `v${to}`]) git(['fetch', '-q', '--depth=1', url, `refs/tags/${t}:refs/tags/${t}`], { cwd: scratch });
-    const oldT = tree(scratch, `v${from}`), newT = tree(scratch, `v${to}`);
+    // Tag names are matched ignoring V/v, so a release tagged "V1.0.0" still works.
+    const tagNames = git(['ls-remote', '--tags', '--refs', url], { cwd: scratch }).split('\n').map((l) => l.split('\t')[1]?.replace('refs/tags/', '')).filter(Boolean);
+    const tagFor = (ver) => { const t = tagNames.find((n) => n.toLowerCase() === `v${ver}`); if (!t) throw new Error(`The original repository has no release tag for v${ver}.`); return t; };
+    const [oldTag, newTag] = [tagFor(from), tagFor(to)];
+    for (const t of [oldTag, newTag]) git(['fetch', '-q', '--depth=1', url, `refs/tags/${t}:refs/tags/${t}`], { cwd: scratch });
+    const oldT = tree(scratch, oldTag), newT = tree(scratch, newTag);
     const localT = tree('.', 'HEAD');
     const ignore = existsSync('.fynero-sync-ignore') ? readFileSync('.fynero-sync-ignore', 'utf8').split('\n').map((s) => s.trim()).filter((s) => s && !s.startsWith('#')) : [];
     const res = plan({
