@@ -10,6 +10,7 @@ import { daysLabel, diffDays, fmtDate, weekday } from './dates';
 import { arcRgb } from './arcTheme';
 import { accentOf } from './cardLooks';
 import { useStore } from '../data/store';
+import { NATIVE, nativeSave } from './native';
 
 export interface TxnShare {
   txn: Txn; account: Account; tag?: Tag;
@@ -621,6 +622,7 @@ export async function renderPersonImage(d: PersonShare, dark = true): Promise<Bl
 
 // ---------- sharing ----------
 export async function shareBlob(blob: Blob, filename: string, title: string, text?: string): Promise<'shared' | 'downloaded' | 'cancelled'> {
+  if (NATIVE) return nativeSave(filename, blob, title);
   try {
     const file = new File([blob], filename, { type: blob.type || 'image/png' });
     if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] }) && navigator.share) {

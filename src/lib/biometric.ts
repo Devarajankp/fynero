@@ -1,5 +1,7 @@
 // Optional fingerprint / face unlock for the app lock. It uses the phone's own "platform authenticator" (WebAuthn)
 // purely as a local check: if the phone confirms it is you, the lock opens. The PIN always keeps working.
+import { NATIVE } from './native';
+
 const KEY = 'neocard.bio';
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -7,6 +9,7 @@ const unb64 = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/
 const rand = (n: number) => crypto.getRandomValues(new Uint8Array(n));
 
 export async function biometricSupported(): Promise<boolean> {
+  if (NATIVE) return false; // Android's app view has no passkey prompt
   try { return typeof PublicKeyCredential !== 'undefined' && (await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch { return false; }
 }
 export const hasBiometric = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };

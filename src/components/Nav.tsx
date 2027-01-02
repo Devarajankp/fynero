@@ -12,7 +12,7 @@ import { phaseInfo, phaseOf, type Phase } from '../lib/billstate';
 import { useHomeKind } from '../data/homeKind';
 import { cx, Seg, vars } from './ui';
 import { useDesktopShell } from '../lib/useShell';
-import { asset } from '../lib/edition';
+import { asset, OFFLINE } from '../lib/edition';
 
 interface TabDef { id: Tab; label: string; icon: typeof Home }
 const ALL: TabDef[] = [
@@ -171,7 +171,7 @@ export function TopBar() {
   const updAvail = useUpdate((u) => u.available);
   return (
     <div className="topbar">
-      {!online && <div className="banner" style={{ marginBottom: 10 }}><WifiOff size={16} /> You are offline. Showing your last saved data.</div>}
+      {!online && !OFFLINE && <div className="banner" style={{ marginBottom: 10 }}><WifiOff size={16} /> You are offline. Showing your last saved data.</div>}
       <header className="row between" style={{ gap: 8 }}>
         <button className="row grow" onClick={() => go('settings')} aria-label="Open settings" style={{ textAlign: 'left', gap: 11 }}>
           <span className="upd-wrap"><ProfileAvatar size="sm" />{updAvail && <i className="upd-dot corner" aria-label="Update available" />}</span>

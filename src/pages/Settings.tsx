@@ -25,6 +25,7 @@ import { MiniCard } from '../components/CreditCard';
 import { AVATAR_ICONS, ProfileAvatar } from '../components/ProfileAvatar';
 import { AVATAR_COLORS, AVATAR_ICON_IDS, isIcon, isPhoto, photoToAvatar } from '../lib/avatar';
 import { TIME_PRESETS, normTime, time12 } from '../lib/remindTime';
+import { NATIVE } from '../lib/native';
 
 /** A titled group of rows on one white panel (Appearance, Security, ...). */
 const SectionCtx = createContext<string | null>(null);
@@ -273,8 +274,8 @@ export function Settings() {
         </Group>
 
         <Group title="Reminders">
-          <SRow icon={<Bell size={19} />} title="Notifications" sub={!pushSupported() ? (isIOS() && !isStandalone() ? 'On iPhone: Share, then Add to Home Screen first' : 'Not supported in this browser') : permission === 'denied' ? 'Blocked. Allow them in browser settings' : notifOn ? 'On for this device' : 'Get bill alerts on this device'}
-            right={notifOn ? <button className="sr-btn" onClick={async () => { await disablePush(); set({ notify: { ...s.notify, enabled: false } }); }}>Turn off</button> : <button className="sr-btn on" disabled={busy || !pushSupported()} onClick={turnOnNotifications}>Turn on</button>} />
+          {!NATIVE && <SRow icon={<Bell size={19} />} title="Notifications" sub={!pushSupported() ? (isIOS() && !isStandalone() ? 'On iPhone: Share, then Add to Home Screen first' : 'Not supported in this browser') : permission === 'denied' ? 'Blocked. Allow them in browser settings' : notifOn ? 'On for this device' : 'Get bill alerts on this device'}
+            right={notifOn ? <button className="sr-btn" onClick={async () => { await disablePush(); set({ notify: { ...s.notify, enabled: false } }); }}>Turn off</button> : <button className="sr-btn on" disabled={busy || !pushSupported()} onClick={turnOnNotifications}>Turn on</button>} />}
           {OFFLINE && <SRow icon={<Clock size={19} />} title="Due dates in your phone calendar" sub="Reminds you even when Fynero is closed. Add it again after you add a card"
             right={<button className="sr-btn on" onClick={() => {
               const r = dueDatesICS(accounts, useStore.getState().statements, useStore.getState().today);
@@ -301,7 +302,7 @@ export function Settings() {
           <SRow icon={<Receipt size={19} />} title="Statement generated" sub="Tell me when a new bill is made" right={<Switch on={s.notify.statement} onChange={(v) => set({ notify: { ...s.notify, statement: v } })} label="Statement alerts" />} />
           <SRow icon={<Bell size={19} />} title="Overdue bills" sub="Daily nudge until you pay" right={<Switch on={s.notify.overdue} onChange={(v) => set({ notify: { ...s.notify, overdue: v } })} label="Overdue alerts" />} />
           <SRow icon={<BarChart3 size={19} />} title="High usage alert" sub="When a card goes over this share of its limit" right={<Seg className="sr-seg wide" value={String(s.notify.utilization)} onChange={(v) => set({ notify: { ...s.notify, utilization: Number(v) } })} options={[{ v: '0', label: 'Off' }, { v: '70', label: '70%' }, { v: '80', label: '80%' }, { v: '90', label: '90%' }]} />} />
-          <SRow icon={<Zap size={19} />} title="Send a test" sub={cloudConfigured && CONFIG.vapid ? 'Sends a real push from the server, right now' : 'Shows a notification on this device'} right={<button className="sr-btn" onClick={testPush} disabled={permission !== 'granted' || busy}>Test</button>} />
+          {!NATIVE && <SRow icon={<Zap size={19} />} title="Send a test" sub={cloudConfigured && CONFIG.vapid ? 'Sends a real push from the server, right now' : 'Shows a notification on this device'} right={<button className="sr-btn" onClick={testPush} disabled={permission !== 'granted' || busy}>Test</button>} />}
           {!OFFLINE && <SRow icon={<Wand2 size={19} />} title="Not getting alerts?" sub="Checks each step and tells you what is missing" right={<button className="sr-btn" onClick={runChecks} disabled={busy}>Check</button>}>
             {checks && (
               <div className="sr-pad stack" style={{ gap: 8 }}>
@@ -314,7 +315,7 @@ export function Settings() {
               </div>
             )}
           </SRow>}
-          {OFFLINE ? <div className="sr-pad sr-note"><b>When do reminders arrive?</b> This offline edition has no server, so notifications show only while Fynero is open. For alerts when it is closed, add your due dates to the phone calendar.</div> :
+          {OFFLINE ? <div className="sr-pad sr-note"><b>When do reminders arrive?</b> {NATIVE ? 'Add your due dates to the phone calendar above and your phone reminds you, even when Fynero is closed.' : 'This offline edition has no server, so notifications show only while Fynero is open. For alerts when it is closed, add your due dates to the phone calendar.'}</div> :
           <div className="sr-pad sr-note"><b>When do reminders arrive?</b> Our server checks every 15 minutes and sends your reminders once a day, within 15 minutes after <b>{time12(s.notify.time)}</b>, so they reach you even when the app is closed. A Test above sends one straight away, which is why a test can look “early”. Bills due in 2 days or less stay on screen until you tap them. On Windows the red badge on the taskbar shows only while the app window is open, so minimise it instead of closing.</div>}
         </Group>
 
@@ -379,12 +380,14 @@ export function Settings() {
           {appVersion().sha && <SRow icon={<Database size={19} />} title="Build id" sub={appVersion().sha} />}
           <SRow icon={<Smartphone size={19} />} title="Running as" sub={isStandalone() ? 'Installed app' : 'Browser tab'} />
           <SRow icon={<Cloud size={19} />} title="Data" sub={mode === 'cloud' ? 'Synced to your private Supabase database' : 'Stored on this device only'} />
+          {NATIVE ? <SRow icon={<RefreshCw size={19} />} title="Updates" sub="Download the newest app file and install it over this one. Your data stays." right={<button className="sr-btn on" onClick={() => window.open('https://github.com/Devarajankp/fynero/releases', '_blank')}>Open</button>} /> : <>
           <SRow icon={<RefreshCw size={19} />} title={upd.available ? `New version ${upd.latest?.v ?? ''} is ready` : 'Updates'}
             sub={upd.available ? `Built ${upd.latest?.t ? new Date(upd.latest.t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''}. Tap Update to get it.` : upd.checkedAt ? `You have the latest. Checked ${new Date(upd.checkedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.` : 'Check if a newer version is online'}
             right={upd.available
               ? <button className="sr-btn on upd-hot" onClick={() => { toast('Updating…'); void applyUpdate(); }}>Update</button>
               : <button className="sr-btn on" disabled={upd.checking} onClick={async () => { const r = await checkForUpdate(); if (r === 'new') toast('A new version is ready. Tap Update.', 'ok'); else if (r === 'same') toast('You have the latest version.', 'ok'); else toast('Could not check. Are you offline?', 'err'); }}>{upd.checking ? 'Checking…' : 'Check'}</button>} />
           <SRow icon={<Wand2 size={19} />} title="Page looks old?" sub="Fetches the newest files and reloads" right={<button className="sr-btn" onClick={async () => { toast('Checking for a newer version…'); const r = await getLatest(); if (r === 'latest') { toast('Reloading…', 'ok'); setTimeout(() => location.reload(), 700); } }}>Refresh app</button>} />
+          </>}
         </Group>
       </div>
       </SectionCtx.Provider>

@@ -17,10 +17,13 @@ import App from './App';
 import { Opening } from './components/Fx';
 import { watchForUpdates } from './lib/update';
 import { asset } from './lib/edition';
+import { NATIVE, wireBackButton } from './lib/native';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /><Opening /></StrictMode>);
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if (NATIVE) void wireBackButton();
+
+if ('serviceWorker' in navigator && import.meta.env.PROD && !NATIVE) {
   window.addEventListener('load', () => {
     const had = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register(asset('sw.js')).then(watchForUpdates).catch((e) => console.warn('SW registration failed', e));

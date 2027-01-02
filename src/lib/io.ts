@@ -2,10 +2,12 @@ import { namesOf, sharesOf } from './shares';
 import type { Account, Settlement, Settings, Snapshot, Statement, Tag, Txn } from '../data/types';
 import { isComplete, type BackupParts, type BackupScope } from './backupSelect';
 import { decryptText, encryptText, looksEncrypted, type EncryptedEnvelope } from './crypto';
+import { NATIVE, nativeSave } from './native';
 
 export const BACKUP_VERSION = 3;
 
 function download(name: string, mime: string, text: string) {
+  if (NATIVE) { void nativeSave(name, new Blob([text], { type: mime })); return; }
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = document.createElement('a');
   a.href = url; a.download = name;

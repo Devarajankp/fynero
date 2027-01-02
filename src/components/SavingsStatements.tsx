@@ -12,6 +12,7 @@ import { fmtDate } from '../lib/dates';
 import { exportSavingsStatementPdf } from '../lib/pdf';
 import { buildSavingsStatement, categoriesIn, filterSummary, presetRange, shiftMonth, statementFileName, type Flow, type Period, type StmtFilter } from '../lib/savingsStatement';
 import { CatIcon, Chip, Empty, Money, cx } from './ui';
+import { NATIVE } from '../lib/native';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const monthName = (m: string) => `${MONTHS[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
@@ -51,7 +52,7 @@ export function SavingsStatementPage({ accountId }: { accountId: string }) {
 
   const make = async (how: 'view' | 'download') => {
     // the tab has to be opened right on the click, or pop-up blockers stop it
-    const w = how === 'view' ? window.open('', '_blank') : null;
+    const w = how === 'view' && !NATIVE ? window.open('', '_blank') : null;
     setBusy(how);
     try {
       await exportSavingsStatementPdf({ account: acc, statement: s, filters: filterSummary(filter), fileName, tags, owner: settings.displayName, today }, how, w);

@@ -1,6 +1,7 @@
 // small device helpers: haptics, PIN lock, install prompt, push
 import { CONFIG, sb } from './supabase';
 import { asset } from './edition';
+import { NATIVE } from './native';
 
 export function haptic(ms: number | number[] = 12) {
   try {
@@ -54,6 +55,7 @@ export async function promptInstall() {
   return r.outcome === 'accepted';
 }
 export const isStandalone = () =>
+  NATIVE ||
   window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 

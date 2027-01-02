@@ -3,6 +3,28 @@
 Fynero uses [semantic versions](https://semver.org): MAJOR = breaking change, MINOR = new feature, PATCH = bug fix.
 Every release lists database and configuration changes under its own headings so updates are easy to review.
 
+## [1.2.0] - 2027-01-02
+
+### Features
+- Offline edition: the same app with no account or server, data kept on your device. Published with GitHub Pages.
+- Android app (APK) built from the offline edition.
+- Due dates can be added to your phone calendar (offline edition).
+
+### Bug fixes
+- The app saves its files for offline use again. A dependency override had left the list empty.
+
+### Database changes
+- None.
+
+### Configuration changes
+- Optional, owner only: GitHub Pages and an Android signing key (see docs/OFFLINE.md).
+
+### Breaking changes
+- None.
+
+### Upgrade instructions
+- Merge the update pull request and let your host redeploy.
+
 ## [1.1.0] - 2027-01-02
 
 ### Features
