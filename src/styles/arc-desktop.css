@@ -138,3 +138,43 @@
   .page.people .pp-pane { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--r-lg); background: var(--s1); border: 1px solid var(--line); box-shadow: 0 14px 32px -22px rgba(0, 0, 0, .35); min-width: 0; }
   .page.people .pp-pane .sel-bar { bottom: 8px; }
 }
+
+/* the shortcuts button at the foot of the rail, and its list */
+.rail-help { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 62px; padding: 9px 0 7px; border-radius: 18px; color: rgba(255, 255, 255, .86); font-size: 11px; font-weight: 600; flex: none; }
+.rail-help:hover { background: rgba(255, 255, 255, .14); }
+.keys-group { display: flex; flex-direction: column; gap: 2px; }
+.keys-group h3 { margin: 8px 0 4px; font-size: 13px; color: var(--muted); }
+.keys-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.keys-k { display: inline-flex; gap: 4px; flex: none; }
+.keys-k kbd { min-width: 28px; padding: 3px 8px; text-align: center; border-radius: 8px; border: 1px solid var(--line2); border-bottom-width: 3px; background: var(--s1); font: 600 13px/1.4 inherit; }
+
+/* People on a computer: the list and the person scroll on their own, the header stays put */
+@media (min-width: 980px) {
+  .stage-body:has(.page.people .pp-split) { overflow: hidden; }
+  .stage-body:has(.page.people .pp-split) > * { height: 100%; min-height: 0; }
+  .page.people:has(.pp-split) { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+  .page.people:has(.pp-split) > .band { flex: none; }
+  .page.people .pp-split { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .page.people .pp-split > .pp-list, .page.people .pp-split > .pp-pane { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .page.people .pp-split > .pp-list { padding: 3px 6px 16px 3px; }
+  .page.people .pp-split > .pp-list > *, .page.people .pp-split > .pp-pane > * { flex-shrink: 0; }
+}
+
+/* Cards tab on a computer: real card shapes side by side, not long strips. The phone keeps its stack */
+@media (min-width: 980px) {
+  .cards-page .wstack { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; padding: 2px 2px 8px; }
+  .cards-page .wstack > .wcard { display: flex; flex-direction: column; aspect-ratio: 1.586; height: auto; margin: 0; padding: 18px 18px 16px; border-radius: 22px; box-shadow: 0 16px 28px -18px rgba(8, 10, 40, .65); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .cards-page .wstack > .wcard:hover { transform: translateY(-5px); box-shadow: 0 26px 36px -20px rgba(8, 10, 40, .7); }
+  .cards-page .wstack > .wcard:active { transform: translateY(-2px); }
+  .cards-page .wstack .wc-row { align-items: flex-start; }
+  .cards-page .wstack > .wcard:not(.ink-dark) .wc-right > b { text-shadow: 0 1px 8px rgba(4, 8, 30, .7); } /* card art (a moon, a sun) can sit behind the amount */
+  .cards-page .wstack .wc-bar-row { margin-top: auto; padding-top: 8px; }
+  .cards-page .wstack .bstrip { margin-top: 10px; }
+
+  /* "My order" is dragged up and down, so it stays one column, just not a screen wide */
+  .cards-page .olist { width: min(720px, 100%); margin-inline: auto; }
+
+  .cards-page .act-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; background: none; border: 0; box-shadow: none; overflow: visible; }
+  .cards-page .act-rows > .item { margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 20px; background: var(--s1); box-shadow: var(--soft); }
+  .cards-page .act-rows > :not(.item) { grid-column: 1 / -1; }
+}

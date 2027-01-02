@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue } from 'motion/react';
 import { ChevronLeft, Info, Repeat, X } from 'lucide-react';
 import { useStore } from '../data/store';
+import { useUI } from '../data/ui';
 import { currencySymbol, fmtMoney, initials, type MoneyOpts } from '../lib/format';
 import { usageColor } from '../lib/cycle';
 import { haptic } from '../lib/device';
@@ -196,7 +197,8 @@ export function Sheet({ title, onClose, children, right, lead, sub, arc, accent 
     return () => { window.removeEventListener('keydown', k); document.body.classList.remove('noscroll'); };
   }, [onClose]);
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { ref.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => { if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true }); }, []);
+  const fromCard = useUI((s) => !!s.pop);
   // rendered straight into <body> so it always sits above the page, the nav bar and any sticky column
   return createPortal(
     <>
@@ -214,7 +216,7 @@ export function Sheet({ title, onClose, children, right, lead, sub, arc, accent 
           <div onPointerDown={(e) => controls.start(e)} style={{ touchAction: 'none' }}>
             <div className="sheet-grab" />
             <div className="sheet-head">
-              {lead}
+              {lead ?? (fromCard && <button className="btn icon sm ghost" aria-label="Back to card" onClick={onClose}><ChevronLeft size={20} /></button>)}
               <div className="sheet-title"><h2>{title}</h2>{sub && <div className="sheet-sub">{sub}</div>}</div>
               <div className="row">{right}<button className="btn icon sm ghost" aria-label="Close" onClick={onClose}><X size={20} /></button></div>
             </div>

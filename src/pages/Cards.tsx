@@ -13,6 +13,7 @@ import { dueTag, ordinal } from '../lib/dueTag';
 import { lookOf } from '../lib/cardLooks';
 import { CardArt } from '../components/CardArt';
 import { CardPopout } from '../components/CardPopout';
+import { BillStrip } from '../components/BillStrip';
 import { MiniCard } from '../components/CreditCard';
 import { Empty, Money, PageBand, Seg, cx, vars } from '../components/ui';
 
@@ -30,7 +31,9 @@ export function Cards() {
   const setAccountOrder = useStore((s) => s.setAccountOrder);
   const [tab, setTabState] = useState<Tab>(() => { try { const v = localStorage.getItem('neocard.cardsSort'); return v === 'due' || v === 'manual' ? v : 'stmt'; } catch { return 'stmt'; } });
   const setTab = (k: Tab) => { setTabState(k); try { localStorage.setItem('neocard.cardsSort', k); } catch { /* ignore */ } };
-  const [pop, setPop] = useState<string | null>(null);
+  const pop = useUI((s) => s.pop?.id ?? null);
+  const setPop = useUI((s) => s.setPop);
+  const sheetOpen = useUI((s) => !!s.sheet);
 
   const credit = useMemo(() => sortCards(accounts.filter((a) => a.kind === 'credit' && !a.archived), d.states, tab as SortKey), [accounts, d.states, tab]);
   const savings = accounts.filter((a) => a.kind === 'savings' && !a.archived);
@@ -81,7 +84,7 @@ export function Cards() {
 
       {credit.length > 0 && tab !== 'manual' && (
         <div className="wstack">
-          {credit.map((a) => <WalletCard key={a.id} a={a} st={d.states.get(a.id)!} g={d.groups.get(a.id)} by={tab} onOpen={() => setPop(a.id)} />)}
+          {credit.map((a) => <WalletCard key={a.id} a={a} st={d.states.get(a.id)!} g={d.groups.get(a.id)} by={tab} out={pop === a.id && !sheetOpen} onOpen={(r) => setPop(a.id, r)} />)}
         </div>
       )}
 
@@ -123,13 +126,13 @@ export function Cards() {
         </>
       )}
 
-      <AnimatePresence>{pop && <CardPopout key={pop} id={pop} onClose={() => setPop(null)} />}</AnimatePresence>
+      <AnimatePresence>{pop && !sheetOpen && <CardPopout key={pop} id={pop} onClose={() => setPop(null)} />}</AnimatePresence>
     </div>
   );
 }
 
 /** One card of the wallet stack: big statement day, name, what is outstanding, usage bar and what is left. */
-function WalletCard({ a, st, g, by, onOpen }: { a: Account; st: CardState; g?: GroupState; by: 'stmt' | 'due'; onOpen: () => void }) {
+function WalletCard({ a, st, g, by, out, onOpen }: { a: Account; st: CardState; g?: GroupState; by: 'stmt' | 'due'; out: boolean; onOpen: (from: DOMRect) => void }) {
   const look = useStore((s) => lookOf(a, s.settings));
   const u = usageOf(a, st, g);
   const tag = dueTag(st);
@@ -137,7 +140,7 @@ function WalletCard({ a, st, g, by, onOpen }: { a: Account; st: CardState; g?: G
   const day = by === 'due' ? Number((st.dueDate ?? st.nextDue).slice(8, 10)) : a.billingDay;
   const o = ordinal(day);
   return (
-    <button className={cx('wcard', look?.ink === 'dark' && 'ink-dark')} style={vars({ background: look ? undefined : cardGradient(a.theme) })} onClick={onOpen} aria-label={`${a.bank} ${a.name} ending ${a.last4}, ${tag.text}. Tap to open.`}>
+    <button className={cx('wcard', look?.ink === 'dark' && 'ink-dark')} style={vars({ background: look ? undefined : cardGradient(a.theme), visibility: out ? 'hidden' : undefined })} onClick={(e) => onOpen(e.currentTarget.getBoundingClientRect())} aria-label={`${a.bank} ${a.name} ending ${a.last4}, ${tag.text}. Tap to open.`}>
       {look && <CardArt look={look.id} />}
       <span className="wc-row">
         <span className="wc-day"><b>{o.n}</b><sup>{o.sfx}</sup></span>
@@ -153,10 +156,7 @@ function WalletCard({ a, st, g, by, onOpen }: { a: Account; st: CardState; g?: G
         <span className="wc-pct">{pct}% of <Money v={u.limit} /></span>
         <span className="wc-left"><Money v={Math.max(0, u.available)} /> left</span>
       </span>
-      <span className="wc-foot">
-        <span>{by === 'due' ? <>Statement {fmtDate(st.nextStmt)}</> : <>Statement on the {o.n}{o.sfx} each month</>}</span>
-        <span>Limit <Money v={u.limit} /></span>
-      </span>
+      <BillStrip st={st} />
     </button>
   );
 }
@@ -183,6 +183,7 @@ function OrderRow({ a, st, g, primary, onOpen, onDrop, nudge }: { a: Account; st
         <span>{pct}% used · {g ? 'Shared limit' : <><Money v={Math.max(0, u.available)} /> left</>}</span>
         <b className={cx('or-due', tag.tone)}>{tag.short || ''}</b>
       </div>
+      <BillStrip st={st} />
     </Reorder.Item>
   );
 }

@@ -111,6 +111,8 @@ export interface Settings {
   deckSort: SortKey;
   autoTag: boolean; // when a description contains a known person's name, tag the spend to them
   reduceMotion: boolean;
+  /** extra effects: the opening animation and the shine on a popped card */
+  fx: boolean;
   tilt3d: boolean;
   haptics: boolean;
   hideAmounts: boolean;
@@ -126,6 +128,8 @@ export interface Settings {
   navFab: boolean;
   /** card look chosen for each card (account id → look id, see src/lib/cardLooks.ts). Cards without one use the classic colour + pattern. */
   cardLooks: Record<string, string>;
+  /** cards (account id → true) where you last said a statement-day spend goes on the NEXT bill */
+  stmtDayNext: Record<string, boolean>;
   /** look used by cards that have none of their own (null = classic colour + pattern) */
   defaultLook: string | null;
   /** accent colour of the app while "colour follows the card" is off */
@@ -180,6 +184,7 @@ export const DEFAULT_SETTINGS: Settings = {
   deckSort: 'due',
   autoTag: true,
   reduceMotion: false,
+  fx: true,
   tilt3d: true,
   haptics: true,
   hideAmounts: false,
@@ -189,6 +194,7 @@ export const DEFAULT_SETTINGS: Settings = {
   navHandle: true,
   navFab: true,
   cardLooks: {},
+  stmtDayNext: {},
   defaultLook: null,
   accentOff: '#2F4BF2',
   features: { people: true, analytics: true, savings: true, bills: true },

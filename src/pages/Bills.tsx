@@ -6,10 +6,12 @@ import { useUI } from '../data/ui';
 import { useDerived } from '../data/derived';
 import type { Account } from '../data/types';
 import { txnsInStatement, type CardState } from '../lib/cycle';
-import { phaseInfo, phaseOf, remaining, type Phase } from '../lib/billstate';
+import { phaseInfo, phaseOf, type Phase } from '../lib/billstate';
 import { diffDays, fmtDate } from '../lib/dates';
 import { dueTag } from '../lib/dueTag';
 import { splitByPerson } from '../lib/split';
+import { sharesOf } from '../lib/shares';
+import { BillStrip } from '../components/BillStrip';
 import { MiniCard } from '../components/CreditCard';
 import { SwipeRow } from '../components/SwipeRow';
 import { Empty, Money, PageBand, cx, vars } from '../components/ui';
@@ -34,6 +36,13 @@ export function Bills() {
   const [status, setStatus] = useState<StatusFilter>('all');
   const [showFilter, setShowFilter] = useState(true);
 
+  // what each person has not paid back yet, spend by spend
+  const owed = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const l of d.ledgers) for (const i of l.items) if (i.remaining > 0.005) m.set(`${l.tag.id}:${i.txn.id}`, i.remaining);
+    return m;
+  }, [d.ledgers]);
+
   const rows: Row[] = useMemo(() => {
     const out: Row[] = [];
     for (const a of cards) {
@@ -42,8 +51,14 @@ export function Bills() {
       const owing = s.billedDue > 0.005 && s.daysToDue != null;
       const group: Group = owing ? (s.daysToDue! <= 10 ? 'soon' : 'later') : s.billedTotal > 0.005 && s.unbilled <= 0.005 ? 'paid' : s.billedTotal > 0.005 ? 'paid' : 'later';
       const key = s.billedTotal > 0.005 ? s.lastKey : s.nextKey;
-      const sp = splitByPerson(txnsInStatement(a, txns, today, statements, key).inBill, d.tagMap);
-      out.push({ a, s, p: phaseOf(s), group, people: sp.people, self: sp.self, spends: sp.count });
+      const inBill = txnsInStatement(a, txns, today, statements, key).inBill;
+      const sp = splitByPerson(inBill, d.tagMap);
+      // a paid bill lists nobody; otherwise only people who still owe for something on it
+      const people = group === 'paid' ? [] : sp.people.flatMap((x) => {
+        const left = inBill.filter((t) => t.type === 'expense' && sharesOf(t).some((h) => h.tagId === x.id)).map((t) => owed.get(`${x.id}:${t.id}`) ?? 0).filter((v) => v > 0);
+        return left.length ? [{ ...x, count: left.length, amount: Math.round(left.reduce((n, v) => n + v, 0) * 100) / 100 }] : [];
+      });
+      out.push({ a, s, p: phaseOf(s), group, people, self: group === 'paid' ? 0 : sp.self, spends: group === 'paid' ? 0 : sp.count });
     }
     // closest due date first, then the rest by the next statement
     return out.sort((x, y) => {
@@ -51,7 +66,7 @@ export function Bills() {
       if (o[x.group] !== o[y.group]) return o[x.group] - o[y.group];
       return (x.s.dueDate ?? x.s.nextStmt).localeCompare(y.s.dueDate ?? y.s.nextStmt);
     });
-  }, [cards, d.states, d.tagMap, txns, today, statements]);
+  }, [cards, d.states, d.tagMap, txns, today, statements, owed]);
 
   // people who appear on any bill, with how many spends they have there
   const peopleChips = useMemo(() => {
@@ -141,7 +156,8 @@ function BillTile({ r, today, focus }: { r: Row; today: string; focus: string | 
   const unpaid = s.billedDue > 0.005;
   const tag = dueTag(s);
   const amount = unpaid ? s.billedDue : s.billedTotal > 0.005 && r.group === 'paid' ? s.billedTotal : s.unbilled;
-  const left = unpaid ? remaining(Math.max(0, s.daysToDue!), a.dueDays) : null;
+  // the bar is the same on every tile: how much of the limit is billed (solid) and unbilled (light)
+  const pct = (n: number) => (a.limit > 0 ? Math.max(0, Math.min(100, (n / a.limit) * 100)) : 0);
   const daysLeft = unpaid ? diffDays(s.dueDate!, today) : null;
   const goHome = () => { useStore.getState().setSelected(a.id); useUI.getState().go('home'); };
   const acts = unpaid
@@ -173,7 +189,8 @@ function BillTile({ r, today, focus }: { r: Row; today: string; focus: string | 
           {unpaid && <b className={cx('tone', tag.tone)}>{daysLeft! < 0 ? `${-daysLeft!} days late` : daysLeft === 0 ? 'today' : `${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}</b>}
           {!unpaid && r.group === 'paid' && <b className="tone good">Paid</b>}
         </div>
-        {left != null && <div className="bt2-bar" role="progressbar" aria-label="Time left to pay" aria-valuenow={Math.round(left * 100)} aria-valuemin={0} aria-valuemax={100}><motion.i initial={{ width: '100%' }} animate={{ width: `${Math.max(4, left * 100)}%` }} transition={{ duration: 1, ease: [0.2, 0.8, 0.2, 1], delay: 0.2 }} /></div>}
+        <div className="bt2-use" role="img" aria-label={`${Math.round(pct(Math.max(0, s.billedDue) + Math.max(0, s.unbilled)))}% of the limit used`}><i className="b" style={{ width: `${pct(Math.max(0, s.billedDue))}%` }} /><i className="u" style={{ width: `${pct(Math.max(0, s.unbilled))}%` }} /></div>
+        <BillStrip st={s} />
         {(first || r.self > 0.005) && (
           <div className="bt2-ppl">
             {first && <span className="bt2-chip mine" style={vars({ '--pc': first.color })}>{first.name} <b><Money v={first.amount} /></b></span>}

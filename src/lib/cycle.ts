@@ -107,6 +107,17 @@ export function buildCycles(acc: Account, statements: Statement[], lo: ISO, hi: 
   return out;
 }
 
+/**
+ * If `date` is the day a statement is generated, a spend may have made that bill or missed it (banks differ,
+ * it depends on the time of day). Returns both choices, or null on any other day.
+ */
+export function statementDaySplit(acc: Account, statements: Statement[], date: ISO): { thisStmt: ISO; nextKey: ISO; nextStmt: ISO } | null {
+  const cycles = buildCycles(acc, statements, date, addDays(date, 62));
+  const i = cycles.findIndex((c) => c.stmt === date);
+  const next = cycles[i + 1];
+  return i >= 0 && next ? { thisStmt: cycles[i].stmt, nextKey: next.key, nextStmt: next.stmt } : null;
+}
+
 /** Which cycle a transaction is billed on. Payments always go by date; others honour `billedOn`. */
 export function cycleIndexOf(t: Pick<Txn, 'date' | 'type' | 'billedOn'>, cycles: Cycle[]): number {
   if (t.billedOn && t.type !== 'payment') {

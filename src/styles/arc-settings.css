@@ -398,3 +398,16 @@ textarea.input.ta { height: auto; min-height: 64px; padding: 10px 14px; line-hei
 .pp-pill .pp-chev { transition: transform .2s; }
 .pp-pill .pp-chev.up { transform: rotate(180deg); }
 .pp-pill:focus-visible { outline: 2px solid var(--good); outline-offset: 2px; }
+
+/* ===== Opening and card shine. Decoration only ===== */
+.fx-open { position: fixed; inset: 0; z-index: 99; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; overflow: hidden; color: #fff;
+  background: linear-gradient(180deg, var(--b1, #2F4BF2) 0%, var(--b2, #2037D6) 46%, var(--b3, #131E80) 100%); }
+.fx-mark { position: relative; display: block; width: 92px; height: 92px; }
+.fx-mark > img { position: relative; width: 92px; height: 92px; border-radius: 24px; box-shadow: 0 20px 40px -14px rgba(3, 7, 50, .75), 0 0 0 1px rgba(255, 255, 255, .25); }
+.fx-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.fx-ring .lock-bg { position: static; display: block; -webkit-mask-image: none; mask-image: none; }
+.fx-ring .lock-bg svg { --S: 640px; position: absolute; left: calc(var(--S) / -2); top: calc(var(--S) / -2); width: var(--S); height: var(--S); transform: none; opacity: .65; -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); mask-image: radial-gradient(circle, #000 20%, transparent 70%); }
+.fx-ring .lock-bg g { stroke: color-mix(in srgb, var(--a, #fff) 22%, #fff); stroke-width: 1; }
+.fx-open > b { position: relative; font-size: 30px; letter-spacing: -.03em; text-shadow: 0 2px 16px rgba(3, 7, 50, .5); }
+.pop-rise { position: relative; }
+.fx-shine { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: 6.2% / 9.8%; pointer-events: none; }

@@ -106,3 +106,56 @@
 .pat-pv { position: relative; display: block; aspect-ratio: 1.586; border-radius: 9px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15), 0 4px 10px -6px rgba(0, 0, 0, .35); }
 .pat-pv .cc-pat { opacity: .7; }
 .cc-pat.art { opacity: .9; }
+
+/* billed / unbilled inside the popped-out card */
+.pop-tiles > .pop-go { background: var(--s1); border: 1px solid color-mix(in srgb, var(--a) 35%, var(--line)); border-radius: 18px; padding: 8px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; cursor: pointer; }
+.pop-go > span { display: flex; align-items: center; justify-content: space-between; }
+.pop-tiles b span { font-size: inherit; color: inherit; }
+.pop-sheet.listing { max-height: calc(100dvh - var(--safe-t) - 40px); }
+.pop-sheet.listing > * { flex-shrink: 0; }
+.pop-list-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pop-back { display: inline-flex; align-items: center; gap: 2px; min-height: 40px; padding: 0 12px 0 6px; border-radius: 20px; color: var(--aink); background: color-mix(in srgb, var(--a) 12%, var(--s1)); font-weight: 600; }
+.pop-list-note { margin: 0; font-size: 13px; color: var(--muted); }
+@media (min-width: 980px) { .pop-sheet.listing { max-height: 70dvh; } .pop:has(.listing) .pop-card, .pop:has(.listing) .pop-hint { display: none; } }
+
+/* bill status at a glance, on every card tile */
+.bstrip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }
+.bs { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; padding: 6px 10px; border-radius: 12px; font-size: 13px; background: var(--field); color: var(--ink); }
+.bs em { font-style: normal; font-size: 12px; opacity: .75; white-space: nowrap; }
+.bs b { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; white-space: nowrap; }
+.bs b span { font-size: inherit; color: inherit; }
+.bs.due { background: color-mix(in srgb, var(--bad) 13%, var(--s1)); }
+.bs.paid { background: color-mix(in srgb, var(--good) 15%, var(--s1)); }
+.bs.paid b { color: var(--good); }
+.bs.none b { font-weight: 500; opacity: .7; }
+.wcard .bs { background: rgba(255, 255, 255, .16); color: #fff; }
+.wcard .bs.due { background: #fff; color: #B4232F; }
+.wcard .bs.paid b { color: #B9F5D2; }
+.wcard.ink-dark .bs { background: rgba(0, 0, 0, .1); color: inherit; }
+.wcard.ink-dark .bs.due { background: #fff; color: #B4232F; }
+.wcard.ink-dark .bs.paid b { color: #0A6B3D; }
+@media (max-width: 370px) { .bs { flex-direction: column; align-items: flex-start; gap: 0; } }
+.bt2-use { display: flex; height: 7px; margin: 0 14px; border-radius: 7px; overflow: hidden; background: var(--field); }
+.bt2-use i { display: block; height: 100%; }
+.bt2-use i.b { background: var(--c); }
+.bt2-use i.u { background: color-mix(in srgb, var(--a) 45%, var(--s1)); }
+.bt2 > .bstrip { padding: 8px 14px 0; box-sizing: border-box; }
+.bt2 > .bstrip:last-child { padding-bottom: 12px; }
+.pop-rise { transform-origin: 0 0; }
+.pop { perspective: 1200px; }
+
+/* stacked cards overlap only their empty bottom edge, so every card shows its bar and bill status */
+.wstack > .wcard { height: auto; margin-top: -18px; padding-bottom: 28px; }
+.wstack > .wcard:first-child { margin-top: 0; }
+.wstack > .wcard:last-child { padding-bottom: 14px; }
+.wstack > .wcard .bstrip { margin-top: 8px; }
+.orow > .bstrip { margin-top: 8px; box-sizing: border-box; }
+
+/* statement day: which bill did this spend make? */
+.qa-day { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; border: 1.5px solid var(--a); background: color-mix(in srgb, var(--a) 7%, var(--s1)); }
+.qa-day > b { font-size: 13.5px; }
+.qa-day-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qa-day-b button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 12px; border-radius: 14px; border: 1px solid var(--line2); background: var(--s1); text-align: left; }
+.qa-day-b button.on { background: var(--a); border-color: var(--a); color: #fff; }
+.qa-day-b em { font-style: normal; font-weight: 700; font-size: 14.5px; }
+.qa-day-b span { font-size: 12px; opacity: .8; }

@@ -1,5 +1,5 @@
 import { useUpdate } from '../lib/update';
-import { Bell, BarChart3, ChevronLeft, ChevronRight, CreditCard, Landmark, CalendarDays, Home, Moon, Plus, Receipt, Settings as Cog, Sun, Users, WifiOff, RefreshCw } from 'lucide-react';
+import { Bell, BarChart3, ChevronLeft, ChevronRight, CreditCard, Landmark, CalendarDays, Home, Moon, Plus, Receipt, Settings as Cog, Sun, Users, WifiOff, RefreshCw, Keyboard } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../data/store';
@@ -148,7 +148,7 @@ export function Rail() {
         );
       })}
       <div className="grow" />
-      <p className="rail-keys" aria-hidden="true"><kbd>N</kbd> add<br /><kbd>←</kbd><kbd>→</kbd> cards<br /><kbd>↑</kbd><kbd>↓</kbd> pages</p>
+      <button className="rail-help" onClick={() => open({ type: 'shortcuts' })} title="Keyboard shortcuts (?)"><Keyboard size={19} /><span>Keys</span></button>
     </aside>
   );
 }

@@ -20,6 +20,7 @@ import { TagNamesSheet } from './components/TagNamesSheet';
 import { LockScreen, PinSheet } from './components/Security';
 import { AlertsSheet } from './components/AlertsSheet';
 import { CalendarSheet } from './components/CalendarSheet';
+import { ShortcutsSheet } from './components/ShortcutsSheet';
 import { BadgeSync, PullToRefresh, useShortcuts } from './components/NativeBits';
 import { Home } from './pages/Home';
 import { Cards } from './pages/Cards';
@@ -59,6 +60,7 @@ function SheetHost() {
       case 'pin': el = <PinSheet />; break;
       case 'alerts': el = <AlertsSheet />; break;
       case 'calendar': el = <CalendarSheet />; break;
+      case 'shortcuts': el = <ShortcutsSheet />; break;
     }
   }
   return <AnimatePresence>{sheet && <div key={JSON.stringify(sheet)}>{el}</div>}</AnimatePresence>;
@@ -80,7 +82,7 @@ export default function App() {
   });
 
   useEffect(() => { void useStore.getState().boot(); }, []);
-  useShortcuts(() => useStore.getState().toast('Keys: N add · 1–6 pages · B backup · Esc close', 'info'));
+  useShortcuts(() => useUI.getState().open({ type: 'shortcuts' }));
 
   // theme, motion, effects
   useEffect(() => {
