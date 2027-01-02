@@ -16,13 +16,14 @@ import './styles/arc-desktop.css';
 import App from './App';
 import { Opening } from './components/Fx';
 import { watchForUpdates } from './lib/update';
+import { asset } from './lib/edition';
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /><Opening /></StrictMode>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
     const had = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('/sw.js').then(watchForUpdates).catch((e) => console.warn('SW registration failed', e));
+    navigator.serviceWorker.register(asset('sw.js')).then(watchForUpdates).catch((e) => console.warn('SW registration failed', e));
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (had && !reloaded) { reloaded = true; location.reload(); } // new version took over

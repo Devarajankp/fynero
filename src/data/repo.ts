@@ -11,7 +11,7 @@ export interface Repo {
   wipe(): Promise<void>;
 }
 
-// ---------- local (test builds only: VITE_LOCAL_TEST=1) ----------
+// ---------- local: the offline edition (VITE_OFFLINE=1) and test builds. Data stays in this browser. ----------
 
 const KEY = 'neocard.local.v1';
 const empty = (): Snapshot => ({ accounts: [], tags: [], txns: [], settlements: [], statements: [], settings: null });

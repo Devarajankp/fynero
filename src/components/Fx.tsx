@@ -4,6 +4,7 @@ import { useStore } from '../data/store';
 import { fxAllowed, startShine } from '../lib/fx';
 import { hasPin } from '../lib/device';
 import { LockBackdrop } from './Security';
+import { asset } from '../lib/edition';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 const watchReduce = (cb: () => void) => { const m = matchMedia(REDUCE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
@@ -53,7 +54,7 @@ export function Opening() {
             <motion.span className="fx-ring" initial={{ scale: 0.4, rotate: -45, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ duration: 1.3, ease: [0.2, 0.7, 0.2, 1] }}>
               <LockBackdrop />
             </motion.span>
-            <motion.img src="/icons/icon-192.png" alt="" initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }} />
+            <motion.img src={asset('icons/icon-192.png')} alt="" initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 18, delay: 0.1 }} />
           </span>
           <motion.b initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.35 }}>Fynero</motion.b>
         </motion.div>

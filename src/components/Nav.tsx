@@ -12,6 +12,7 @@ import { phaseInfo, phaseOf, type Phase } from '../lib/billstate';
 import { useHomeKind } from '../data/homeKind';
 import { cx, Seg, vars } from './ui';
 import { useDesktopShell } from '../lib/useShell';
+import { asset } from '../lib/edition';
 
 interface TabDef { id: Tab; label: string; icon: typeof Home }
 const ALL: TabDef[] = [
@@ -134,7 +135,7 @@ export function Rail() {
   }, [desk, tabs]);
   return (
     <aside className="rail" aria-label="Main">
-      <div className="rail-brand"><img src="/icons/icon-192.png" alt="Fynero" /></div>
+      <div className="rail-brand"><img src={asset('icons/icon-192.png')} alt="Fynero" /></div>
       <button className="rail-add" aria-label="Add transaction" title="Add transaction (N)" onClick={() => open({ type: 'add' })}><Plus size={22} strokeWidth={2.5} /></button>
       {tabs.map((t) => {
         const on = tab === t.id;

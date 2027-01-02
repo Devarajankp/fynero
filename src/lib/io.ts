@@ -13,6 +13,11 @@ function download(name: string, mime: string, text: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+export const saveCalendar = (text: string) => download('fynero-due-dates.ics', 'text/calendar', text);
+
+/** when this device last saved a backup (the offline edition reminds you, since the data lives only here) */
+export const BACKUP_AT = 'neocard.lastBackup';
+
 export type BackupData = { accounts: Account[]; tags: Tag[]; txns: Txn[]; settlements: Settlement[]; statements?: Statement[] };
 
 const stamp = () => new Date().toISOString().slice(0, 10);
@@ -31,6 +36,7 @@ export async function exportJSON(s: BackupData | BackupParts, passphrase?: strin
     const env = await encryptText(body, passphrase);
     download(`${base}.enc.json`, 'application/json', JSON.stringify(env));
   } else download(`${base}.json`, 'application/json', body);
+  if (complete) { try { localStorage.setItem(BACKUP_AT, String(Date.now())); } catch { /* ignore */ } }
 }
 
 export { looksEncrypted };

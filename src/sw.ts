@@ -3,21 +3,22 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { StaleWhileRevalidate } from 'workbox-strategies';
 import { isUrgentReminder } from './lib/pushTag';
+import { asset } from './lib/edition';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<string | { url: string; revision: string | null }> };
 
 self.skipWaiting();
 // keep a copy of config.js from the very first install, so the first offline start still finds your Supabase settings
-self.addEventListener('install', (e) => e.waitUntil(caches.open('neocard-config').then((c) => c.add('/config.js')).catch(() => undefined)));
+self.addEventListener('install', (e) => e.waitUntil(caches.open('neocard-config').then((c) => c.add(asset('config.js'))).catch(() => undefined)));
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 cleanupOutdatedCaches();
 precacheAndRoute(self.__WB_MANIFEST);
 
 // single-page app: every navigation gets index.html (works offline)
-registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')));
+registerRoute(new NavigationRoute(createHandlerBoundToURL(asset('index.html'))));
 // config.js holds your Supabase URL/key: start from the saved copy at once (a slow network no longer holds the app back) and refresh it for next time
-registerRoute(({ url }) => url.pathname === '/config.js', new StaleWhileRevalidate({ cacheName: 'neocard-config' }));
+registerRoute(({ url }) => url.pathname === asset('config.js'), new StaleWhileRevalidate({ cacheName: 'neocard-config' }));
 
 // ---- push notifications ----
 interface PushPayload { title?: string; body?: string; url?: string; tag?: string; /** bills still to pay: shown as the number on the app icon */ count?: number }
@@ -37,7 +38,7 @@ self.addEventListener('push', (event) => {
   };
   event.waitUntil(Promise.all([
     self.registration.showNotification(d.title || 'Fynero', {
-      body: d.body, tag: d.tag, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { url: d.url || '/' },
+      body: d.body, tag: d.tag, icon: asset('icons/icon-192.png'), badge: asset('icons/badge-96.png'), data: { url: d.url || asset('') },
       // due soon / overdue: stay on screen (Windows) until you dismiss it, so it is still there when you sit down at the PC
       requireInteraction: isUrgentReminder(d.tag)
     } as NotificationOptions),
@@ -47,7 +48,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url: string = event.notification.data?.url || '/';
+  const url: string = event.notification.data?.url || asset('');
   event.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) {

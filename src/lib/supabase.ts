@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { OFFLINE } from './edition';
 
 declare global {
   interface Window {
@@ -6,11 +7,12 @@ declare global {
   }
 }
 
-const rt = (typeof window !== 'undefined' && window.NEOCARD_CONFIG) || {};
+// the offline edition never talks to a server, whatever config.js or the build environment says
+const rt = (!OFFLINE && typeof window !== 'undefined' && window.NEOCARD_CONFIG) || {};
 export const CONFIG = {
-  url: (import.meta.env.VITE_SUPABASE_URL as string | undefined) || rt.supabaseUrl || '',
-  key: (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || rt.supabaseAnonKey || '',
-  vapid: (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || rt.vapidPublicKey || '',
+  url: OFFLINE ? '' : (import.meta.env.VITE_SUPABASE_URL as string | undefined) || rt.supabaseUrl || '',
+  key: OFFLINE ? '' : (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || rt.supabaseAnonKey || '',
+  vapid: OFFLINE ? '' : (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || rt.vapidPublicKey || '',
   /** public "site key" of the captcha you switched on in Supabase (empty = no captcha) */
   captchaSiteKey: (import.meta.env.VITE_CAPTCHA_SITE_KEY as string | undefined) || rt.captchaSiteKey || '',
   captchaProvider: (((import.meta.env.VITE_CAPTCHA_PROVIDER as string | undefined) || rt.captchaProvider || 'turnstile').toLowerCase() === 'hcaptcha' ? 'hcaptcha' : 'turnstile') as 'turnstile' | 'hcaptcha',

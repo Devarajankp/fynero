@@ -1,5 +1,6 @@
 // small device helpers: haptics, PIN lock, install prompt, push
 import { CONFIG, sb } from './supabase';
+import { asset } from './edition';
 
 export function haptic(ms: number | number[] = 12) {
   try {
@@ -107,9 +108,9 @@ export async function disablePush() {
   } catch { /* ignore */ }
 }
 
-export async function localNotify(title: string, body: string, tag: string, url = '/#/bills') {
+export async function localNotify(title: string, body: string, tag: string, url = asset('#/bills')) {
   try {
     const reg = await navigator.serviceWorker.ready;
-    await reg.showNotification(title, { body, tag, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { url } });
+    await reg.showNotification(title, { body, tag, icon: asset('icons/icon-192.png'), badge: asset('icons/badge-96.png'), data: { url } });
   } catch { /* ignore */ }
 }

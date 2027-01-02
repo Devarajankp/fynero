@@ -34,6 +34,8 @@ import { CONFIG } from './lib/supabase';
 import { enablePush, localNotify } from './lib/device';
 import { accentOf } from './lib/cardLooks';
 import { applyArc, arcVars } from './lib/arcTheme';
+import { asset, OFFLINE } from './lib/edition';
+import { BACKUP_AT } from './lib/io';
 
 function SheetHost() {
   const sheet = useUI((s) => s.sheet);
@@ -161,13 +163,28 @@ export default function App() {
       for (const a of buildAlerts(st.accounts, st.txns, st.tags, st.settlements, st.settings, st.today, st.statements)) {
         if (a.level === 'good' || seen[a.id] === st.today) continue;
         seen[a.id] = st.today;
-        void localNotify(a.title, a.body, a.id, a.tab ? `/#/${a.tab}` : '/');
+        void localNotify(a.title, a.body, a.id, a.tab ? asset(`#/${a.tab}`) : asset(''));
       }
       localStorage.setItem('neocard.notified', JSON.stringify(seen));
     };
     const t = setTimeout(run, 2500);
     const i = setInterval(run, 30 * 60_000);
     return () => { clearTimeout(t); clearInterval(i); };
+  }, [phase]);
+
+  // offline edition: the data lives only on this device, so keep the browser from clearing it and nudge for backups
+  useEffect(() => {
+    if (phase !== 'ready' || !OFFLINE) return;
+    void navigator.storage?.persist?.();
+    const t = setTimeout(() => {
+      const st = useStore.getState();
+      if (st.txns.length < 5) return;
+      let last = 0;
+      try { last = Number(localStorage.getItem(BACKUP_AT)) || 0; } catch { /* ignore */ }
+      if (Date.now() - last < 14 * 86_400_000) return;
+      st.toast('Your data is only on this device. Time for a backup.', 'info', { label: 'Back up', run: () => useUI.getState().open({ type: 'backup' }) });
+    }, 4000);
+    return () => clearTimeout(t);
   }, [phase]);
 
   if (phase === 'boot') {
