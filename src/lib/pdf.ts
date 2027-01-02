@@ -13,6 +13,7 @@ import { daysLabel, diffDays, fmtDate, weekday } from './dates';
 import { arcRgb, type RGB } from './arcTheme';
 import { accentOf } from './cardLooks';
 import { useStore } from '../data/store';
+import { NATIVE, nativeSave } from './native';
 
 const INK: RGB = [15, 22, 51];
 const INK2: RGB = [57, 66, 102];
@@ -38,6 +39,9 @@ const num = (n: number) => nf.format(Math.abs(n));
 const inr = (n: number) => `${n < -0.004 ? '-' : ''}${CUR}${num(n)}`;
 const unit = () => (CUR === '₹' ? '₹' : 'INR');
 const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)) as RGB;
+/** jsPDF's own download does nothing inside the Android app. */
+const savePdf = (d: { save(n: string): unknown; output(t: 'blob'): Blob }, name: string) => { if (NATIVE) void nativeSave(name, d.output('blob')); else d.save(name); };
+
 /** Keeps only characters the PDF font can draw (a name in another script is dropped rather than printed as boxes). */
 const clean = (s: string) => {
   let t = s.replace(/₹\s?/g, CUR);
@@ -282,7 +286,7 @@ export async function exportStatementPdf(o: StatementPdf) {
 
   footer(d, o.owner, NOTE());
   d.setProperties({ title: `${a.bank} statement ${r.stmtDate}`, subject: 'Credit card statement', creator: 'Fynero' });
-  d.save(`${safeName(`${a.bank}-${a.last4}-statement-${r.stmtDate}`)}.pdf`);
+  savePdf(d, `${safeName(`${a.bank}-${a.last4}-statement-${r.stmtDate}`)}.pdf`);
 }
 
 // ============================================================ 2) generic activity list (any view of an account)
@@ -318,7 +322,7 @@ export async function exportPdf(o: PdfOpts) {
   });
   footer(d, o.owner, NOTE());
   d.setProperties({ title: o.title, creator: 'Fynero' });
-  d.save(safeName(o.filename) + '.pdf');
+  savePdf(d, safeName(o.filename) + '.pdf');
 }
 
 // ============================================================ 2b) savings account statement (month or range, filtered)
@@ -402,11 +406,11 @@ export async function exportSavingsStatementPdf(o: SavingsStatementPdf, mode: 'd
   d.setProperties({ title: `${a.bank} statement ${st.from} to ${st.to}`, subject: 'Savings account statement', creator: 'Fynero' });
 
   const file = safeName(o.fileName) + '.pdf';
-  if (mode === 'download') { d.save(file); return; }
+  if (mode === 'download' || NATIVE) { savePdf(d, file); return; }
   // "view": open the PDF in its own tab. If the browser refuses a new tab, fall back to saving it.
   const url = URL.createObjectURL(d.output('blob'));
   if (target && !target.closed) { target.location.href = url; setTimeout(() => URL.revokeObjectURL(url), 5 * 60_000); }
-  else { URL.revokeObjectURL(url); d.save(file); }
+  else { URL.revokeObjectURL(url); savePdf(d, file); }
 }
 
 // ============================================================ 3) what a person owes you
@@ -507,5 +511,5 @@ export async function exportPersonPdf(p: PersonShare, mode: 'download' | 'blob' 
   d.setProperties({ title: `Statement of dues - ${tag.name}`, creator: 'Fynero' });
   const filename = `${safeName(`dues-${tag.name}-${today}`)}.pdf`;
   if (mode === 'blob') return { blob: d.output('blob'), filename };
-  d.save(filename);
+  savePdf(d, filename);
 }

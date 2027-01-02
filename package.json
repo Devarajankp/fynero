@@ -1,7 +1,7 @@
 {
   "name": "fynero",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -11,6 +11,10 @@
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.3",
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "@fontsource/instrument-sans": "^5.3.1",
@@ -25,6 +29,8 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/cli": "^9.2.1",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.1",
     "@types/react-dom": "^19.3.0",
@@ -43,10 +49,5 @@
   },
   "engines": {
     "node": ">=20.19.0"
-  },
-  "overrides": {
-    "glob": {
-      "minimatch": "^11.0.10"
-    }
   }
 }

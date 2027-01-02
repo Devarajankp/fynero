@@ -18,6 +18,12 @@ No company server. No analytics. Your data lives in a database only you control.
 
 <br>
 
+### Just want to use it? [Open the offline app](https://devarajankp.github.io/fynero/) · [Android APK](https://github.com/Devarajankp/fynero/releases) · [Guide](docs/OFFLINE.md)
+
+No account, no setup. Your data stays on your device.
+
+<br>
+
 <img src="docs/screenshots/tour-mobile.gif" alt="Fynero on a phone: Home, Cards, Bills, People, Analytics" width="250">
 &nbsp;&nbsp;&nbsp;
 <img src="docs/screenshots/tour-desktop.gif" alt="Fynero on a computer" width="620">

@@ -70,9 +70,10 @@ interface State {
   toast(msg: string, kind?: Toast['kind'], action?: Toast['action']): void;
   dismissToast(id: number): void;
 }
+import { OFFLINE } from '../lib/edition';
 
 const SETTINGS_KEY = 'neocard.settings';
-/** Only a test build (VITE_LOCAL_TEST=1) can run without a Supabase login, on this device alone. The live app never does. */
+/** Only the offline edition and test builds run without a Supabase login, on this device alone. The hosted app never does. */
 const LOCAL_TEST = import.meta.env.VITE_LOCAL_TEST === '1';
 const cacheKey = (uidv: string) => `neocard.cache.${uidv}`;
 
@@ -219,7 +220,7 @@ export const useStore = create<State>((set, get) => {
           set({ phase: 'ready', locked: get().settings.lock.enabled && !!localStorage.getItem('neocard.pin') });
           void get().refresh();
         } else set({ phase: 'login', user: null, locked: false, ...(early ? { accounts: [], tags: [], txns: [], settlements: [], statements: [] } : {}) });
-      } else if (LOCAL_TEST) {
+      } else if (LOCAL_TEST || OFFLINE) {
         repo = localRepo;
         const snap = await localRepo.load();
         set({ mode: 'local', user: null });

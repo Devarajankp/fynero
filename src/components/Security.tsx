@@ -187,6 +187,15 @@ export function LockScreen() {
 
   const forgot = async () => {
     const st = useStore.getState();
+    if (st.mode === 'local') {
+      // no account to prove who you are, so the only way past the lock is to erase this device's data
+      if (!window.confirm('This erases everything Fynero saved on this device. You can restore from a backup file afterwards. Erase now?')) return;
+      await st.wipeAll();
+      clearPin(); clearBiometric();
+      st.updateSettings({ lock: { ...st.settings.lock, enabled: false } });
+      st.setLocked(false);
+      return;
+    }
     clearPin(); clearBiometric();
     st.updateSettings({ lock: { ...st.settings.lock, enabled: false } });
     st.setLocked(false);
@@ -244,7 +253,7 @@ export function LockScreen() {
           </div>}
           <div className="lock-foot">
             {ask
-              ? <button className="btn sm danger" onClick={forgot}>Sign out and turn the lock off</button>
+              ? <button className="btn sm danger" onClick={forgot}>{useStore.getState().mode === 'local' ? 'Erase this device and turn the lock off' : 'Sign out and turn the lock off'}</button>
               : <button className="tiny muted" style={{ textDecoration: 'underline' }} onClick={() => setAsk(true)}>Forgot {noun}?</button>}
           </div>
         </>

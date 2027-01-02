@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { asset } from './edition';
 
 /** Keeps an installed or long-open Fynero on the newest version, and lets the person ask for it. */
 export const appVersion = () => {
@@ -36,7 +37,7 @@ export const useUpdate = create<{ available: boolean; checking: boolean; checked
 export async function checkForUpdate(): Promise<'new' | 'same' | 'offline'> {
   useUpdate.setState({ checking: true });
   try {
-    const r = await fetch(`/version.json?_=${Date.now()}`, { cache: 'no-store' });
+    const r = await fetch(`${asset('version.json')}?_=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) throw new Error('no version file');
     const j = (await r.json()) as { v: string; t: string; sha: string };
     const cur = typeof __BUILD__ !== 'undefined' ? __BUILD__ : null;

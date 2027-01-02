@@ -5,6 +5,7 @@ import { useStore } from '../data/store';
 import { CONFIG, cloudConfigured } from '../lib/supabase';
 import { Captcha } from '../components/Captcha';
 import { Field } from '../components/ui';
+import { asset } from '../lib/edition';
 
 const passkeyOk = () => typeof window !== 'undefined' && 'PublicKeyCredential' in window;
 
@@ -43,7 +44,7 @@ export function Login() {
   return (
     <div className="lg">
       <header className="lg-band">
-        <motion.img src="/icons/icon-192.png" alt="" className="lg-mark" initial={{ opacity: 0, scale: 0.85, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 18, stiffness: 200 }} />
+        <motion.img src={asset('icons/icon-192.png')} alt="" className="lg-mark" initial={{ opacity: 0, scale: 0.85, rotate: -6 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ type: 'spring', damping: 18, stiffness: 200 }} />
         <h1 className="lg-title">Fynero</h1>
         <p className="lg-sub">Your cards, bills and dues in one calm place.</p>
       </header>

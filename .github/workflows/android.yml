@@ -1,0 +1,76 @@
+name: Android app
+# Builds the offline edition as an installable APK. Signed with your own key (see docs/OFFLINE.md).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    if: github.repository == 'Devarajankp/fynero' || vars.ANDROID_APP == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Build the offline web app
+        run: npx vite build
+        env: { VITE_OFFLINE: '1', VITE_NATIVE: '1' }
+      - name: Make the Android project
+        run: |
+          npx cap add android
+          cp -r android-res/. android/app/src/main/res/
+          VERSION=$(node -p "require('./package.json').version")
+          CODE=$(node -p "require('./package.json').version.split('.').reduce((a,n)=>a*100+Number(n),0)")
+          sed -i "s/versionCode 1$/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$VERSION\"/" android/app/build.gradle
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's/#FFFFFF/#1D2FB4/' android/app/src/main/res/values/ic_launcher_background.xml
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Build, then sign with your key if you added one
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          mkdir -p out
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            (cd android && ./gradlew --no-daemon assembleRelease)
+            TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/key.p12"
+            "$TOOLS/zipalign" -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+            "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/key.p12" --ks-type PKCS12 --ks-pass env:KEYSTORE_PASSWORD --out "out/Fynero-$VERSION.apk" "$RUNNER_TEMP/aligned.apk"
+            rm -f "$RUNNER_TEMP/key.p12" out/*.idsig
+            echo "SIGNED=1" >> "$GITHUB_ENV"
+          else
+            (cd android && ./gradlew --no-daemon assembleDebug)
+            cp android/app/build/outputs/apk/debug/app-debug.apk "out/Fynero-$VERSION-TEST-ONLY.apk"
+            echo "::warning::No signing key yet. This APK is for trying out only: a later one will not install over it."
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: fynero-apk, path: out/*.apk }
+  release:
+    # publishes the signed APK on the Releases page, where anyone can download it without a GitHub account
+    needs: apk
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: fynero-apk, path: out }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          FILE=$(ls out/*.apk)
+          case "$FILE" in *TEST-ONLY*) echo "Not signed yet: nothing to publish."; exit 0;; esac
+          TAG="android-$(basename "$FILE" .apk | sed 's/Fynero-//')"
+          gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --latest=false --title "Fynero for Android ${TAG#android-}" --notes "Download the .apk on your phone and open it to install. Works offline, no account needed." "$FILE"
