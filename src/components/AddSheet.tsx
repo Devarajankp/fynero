@@ -6,7 +6,7 @@ import type { Account, TxType } from '../data/types';
 import { CATEGORIES, CREDIT_CATEGORIES, SPEND_CATEGORIES, catOf, customCategories, guessCategory, guessCreditCategory } from '../lib/categories';
 import { NewCategory } from './NewCategory';
 import { addDays, fmtDate } from '../lib/dates';
-import { buildCycles, cardState, cycleIndexOf, round2, savingsState, statementChoices } from '../lib/cycle';
+import { buildCycles, cardState, cycleIndexOf, round2, savingsState, statementChoices, statementDaySplit } from '../lib/cycle';
 import { equalSplit, joinNames, sharesOf, tagFieldsFor } from '../lib/shares';
 import { matchPerson } from '../lib/names';
 import { currencySymbol, fmtMoney, groupInput, parseAmount, uid } from '../lib/format';
@@ -25,7 +25,7 @@ type Mode = 'expense' | 'refund' | 'income' | 'payment' | 'transfer';
 
 export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: string; kind?: Mode; tagId?: string; editId?: string }) {
   const close = useUI((s) => s.close);
-  const { accounts, tags, txns, statements, today, selectedId, settings, addTxns, updateTxn, removeTxn, addTag, payBill, toast } = useStore();
+  const { accounts, tags, txns, statements, today, selectedId, settings, addTxns, updateTxn, removeTxn, addTag, payBill, toast, updateSettings } = useStore();
   const active = accounts.filter((a) => !a.archived);
   const editing = editId ? txns.find((t) => t.id === editId) : undefined;
   const group = editing?.groupId ? txns.filter((t) => t.groupId === editing.groupId) : [];
@@ -59,6 +59,10 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
   const [dateOpen, setDateOpen] = useState(false);
   const descRef = useRef<HTMLTextAreaElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
+  const amtRef = useRef<HTMLInputElement>(null);
+  const focusAmount = () => amtRef.current?.focus({ preventScroll: true });
+  // a new entry starts with the cursor in the amount box, so the number pad is ready (editing does not)
+  useLayoutEffect(() => { if (!editing) focusAmount(); }, []); // eslint-disable-line
   // everyone this spend was for. One person keeps the old behaviour (no amount = they owe all of it); two or more split the amount.
   const [people, setPeople] = useState<Pe[]>(() => {
     if (editing) {
@@ -161,15 +165,29 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
   const overBy = tagged && amt > 0 ? round2(owedSum - amt) : 0;
   const peopleNames = people.map((p) => p.name.trim()).filter(Boolean);
 
+  // on the day a statement is generated the date cannot decide: ask, and remember the answer for this card
+  const spending = !!acc && isCredit && (mode === 'expense' || mode === 'refund') && !isLinked;
+  const onDay = spending && date ? statementDaySplit(acc, statements, date) : null;
+  const dayKey = `${accId}|${date}`;
+  const [dayPick, setDayPick] = useState<{ key: string; next: boolean } | null>(null);
+  const picked = dayPick?.key === dayKey ? dayPick.next : null;
+  const asSaved = !!editing && editing.date === date && editing.accountId === accId;
+  let billedOn = pin;
+  if (onDay && picked != null) billedOn = picked ? onDay.nextKey : null;
+  else if (onDay && !pin && !asSaved && settings.stmtDayNext?.[accId]) billedOn = onDay.nextKey;
+  // pinned somewhere else entirely (bank posted it very late): keep the ordinary picker
+  const askDay = !!onDay && (billedOn == null || billedOn === onDay.nextKey);
+  const pickDay = (next: boolean) => { haptic(8); setDayPick({ key: dayKey, next }); setPin(null); };
+
   // where will this spend land? (used for a friendly hint)
   let landing = '';
   let landCycle: ReturnType<typeof buildCycles>[number] | undefined;
   if (acc && isCredit && (mode === 'expense' || mode === 'refund') && date) {
-    const cycles = buildCycles(acc, statements, pin && pin < date ? pin : date, addDays(today, 62));
-    landCycle = cycles[cycleIndexOf({ date, type: mode as TxType, billedOn: pin }, cycles)];
+    const cycles = buildCycles(acc, statements, billedOn && billedOn < date ? billedOn : date, addDays(today, 62));
+    landCycle = cycles[cycleIndexOf({ date, type: mode as TxType, billedOn }, cycles)];
     if (landCycle) landing = landCycle.stmt <= today
-      ? `${pin ? 'Goes on' : 'Already billed on'} statement ${fmtDate(landCycle.stmt)} · due ${fmtDate(landCycle.due)}`
-      : `${pin ? 'Goes on' : 'Will be billed on'} statement ${fmtDate(landCycle.stmt)} · due ${fmtDate(landCycle.due)}`;
+      ? `${billedOn ? 'Goes on' : 'Already billed on'} statement ${fmtDate(landCycle.stmt)} · due ${fmtDate(landCycle.due)}`
+      : `${billedOn ? 'Goes on' : 'Will be billed on'} statement ${fmtDate(landCycle.stmt)} · due ${fmtDate(landCycle.due)}`;
   }
   const choices = acc && isCredit && showPin ? statementChoices(acc, statements, txns, today, date, 7) : [];
 
@@ -180,11 +198,12 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
     const resolved = tagged ? people.map((p, i) => ({ id: p.id ?? addTag({ name: p.name.trim() }).id, share: shares[i] })) : [];
     const base = { date, note: note.trim() };
     const tagFields = tagFieldsFor(resolved, amt);
+    if (onDay && picked != null) updateSettings({ stmtDayNext: { ...settings.stmtDayNext, [acc.id]: picked } });
 
     if (editing) {
       updateTxn(editing.id, {
         accountId: isLinked ? editing.accountId : accId, amount: amt, description: desc.trim(), category: cat, ...base,
-        ...(isLinked ? {} : tagFields), ...(isLinked ? {} : { type: mode as TxType }), billedOn: isCredit && mode !== 'payment' && !isLinked ? pin : null
+        ...(isLinked ? {} : tagFields), ...(isLinked ? {} : { type: mode as TxType }), billedOn: isCredit && mode !== 'payment' && !isLinked ? billedOn : null
       });
       toast('Changes saved');
     } else if (mode === 'payment' && isCredit) {
@@ -199,7 +218,7 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
       ]);
       toast('Transfer saved');
     } else {
-      addTxns([{ accountId: acc.id, amount: amt, type: mode as TxType, category: mode === 'income' && cat === 'General' ? 'General' : cat, description: desc.trim(), ...base, ...tagFields, billedOn: isCredit ? pin : null }]);
+      addTxns([{ accountId: acc.id, amount: amt, type: mode as TxType, category: mode === 'income' && cat === 'General' ? 'General' : cat, description: desc.trim(), ...base, ...tagFields, billedOn: spending ? billedOn : null }]);
       const who = tagged ? joinNames(peopleNames) : '';
       toast(who ? `Saved · ${who} ${n > 1 ? 'owe' : 'owes'} ${fmtMoney(owedSum)}` : `${mode === 'income' ? 'Credit' : mode === 'refund' ? 'Refund' : isCredit ? 'Spend' : 'Debit'} saved · ${fmtMoney(amt)}`);
     }
@@ -255,7 +274,7 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
 
   return (
     <Sheet arc accent={acc ? accentOf(acc, settings) : undefined} title={title} sub={`Fynero ${appVersion().v}${appVersion().sha ? ' · ' + appVersion().sha.slice(0, 7) : ''}`} onClose={close}>
-      {!isLinked && <Seg className="qa-seg" value={mode} onChange={(v) => { setMode(v); if (!editing) setAmount(v === 'payment' && state && state.billedDue > 0 ? groupInput(String(state.billedDue)) : amount); }} options={modes.map((m) => ({ v: m.v, label: m.label }))} />}
+      {!isLinked && <Seg className="qa-seg" value={mode} onChange={(v) => { setMode(v); if (!editing) focusAmount(); if (!editing) setAmount(v === 'payment' && state && state.billedDue > 0 ? groupInput(String(state.billedDue)) : amount); }} options={modes.map((m) => ({ v: m.v, label: m.label }))} />}
       {isLinked && <div className="hint"><span><Link2 size={16} /></span><div>This entry is linked to another one (a bill payment or transfer). Changing the amount or date updates both.</div></div>}
 
       {/* amount: big, red for money going out */}
@@ -265,7 +284,7 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
           <span className="qa-amt-show num" aria-hidden>
             <em>{inflow ? '+' : '−'}</em><i>{currencySymbol()}</i>{ip || '0'}<small>.{(dp ?? '').padEnd(2, '0')}</small><u />
           </span>
-          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(groupInput(e.target.value))} aria-label="Amount" autoFocus={!editing && window.matchMedia('(min-width: 700px)').matches} />
+          <input inputMode="decimal" value={amount} onChange={(e) => setAmount(groupInput(e.target.value))} aria-label="Amount" ref={amtRef} />
         </label>
         {left != null && <span className="qa-left">{isCredit ? 'Available after this' : 'Balance after this'}: <b className="num"><Money v={left} decimals={2} /></b></span>}
         {mode === 'payment' && state && state.billedDue > 0 && (
@@ -355,17 +374,26 @@ export function AddSheet({ accountId, kind, tagId, editId }: { accountId?: strin
           )}
         </div>
       )}
-      {landing && (
+      {askDay && onDay && (
+        <div className="qa-day" role="group" aria-label="Which bill is this spend on">
+          <b>{date === today ? 'The statement is generated today' : `Statement day, ${fmtDate(onDay.thisStmt, true)}`}. Which bill is it on?</b>
+          <div className="qa-day-b">
+            <button type="button" aria-pressed={billedOn == null} className={cx(billedOn == null && 'on')} onClick={() => pickDay(false)}><em>This bill</em><span>Billed, {fmtDate(onDay.thisStmt, true)}</span></button>
+            <button type="button" aria-pressed={billedOn != null} className={cx(billedOn != null && 'on')} onClick={() => pickDay(true)}><em>Next bill</em><span>Unbilled, {fmtDate(onDay.nextStmt, true)}</span></button>
+          </div>
+        </div>
+      )}
+      {landing && !askDay && (
         <span className="tiny row qa-land">
           <span className="row" style={{ gap: 5 }}><Calendar size={13} /> {landing}</span>
           {!showPin && !editing?.groupId && <button type="button" className="tiny bold" style={{ color: 'var(--ink)', textDecoration: 'underline' }} onClick={() => setShowPin(true)}>Change</button>}
         </span>
       )}
-      {showPin && isCredit && (mode === 'expense' || mode === 'refund') && (
+      {showPin && !askDay && isCredit && (mode === 'expense' || mode === 'refund') && (
         <Field label="Put it on this statement" hint="Normally the date decides. Pick a statement only if the bank billed it on a different one.">
           <div className="chips-wrap">
-            <Chip on={pin == null} onClick={() => setPin(null)}>Automatic</Chip>
-            {choices.map((c) => <Chip key={c.key} on={pin === c.key} onClick={() => setPin(c.key)}>{fmtDate(c.stmt, true)}</Chip>)}
+            <Chip on={billedOn == null} onClick={() => { setPin(null); setDayPick(null); }}>Automatic</Chip>
+            {choices.map((c) => <Chip key={c.key} on={billedOn === c.key} onClick={() => { setPin(c.key); setDayPick(null); }}>{fmtDate(c.stmt, true)}</Chip>)}
           </div>
         </Field>
       )}

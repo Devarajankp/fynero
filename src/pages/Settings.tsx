@@ -227,6 +227,7 @@ export function Settings() {
             </span>} />
           <SRow icon={<Ruler size={19} />} title="Size" sub="How much fits on a screen" right={<Seg className="sr-seg" value={s.density} onChange={(v) => set({ density: v })} options={[{ v: 'compact', label: 'Compact' }, { v: 'cozy', label: 'Roomy' }]} />} />
           <SRow icon={<Move3d size={19} />} title="Card tilt" sub="Cards lean towards your mouse (desktop)" right={<Switch on={s.tilt3d} onChange={(v) => set({ tilt3d: v })} label="3D tilt" />} />
+          <SRow icon={<Sparkles size={19} />} title="Light effects" sub={s.reduceMotion ? 'Off while Reduce motion is on' : 'Opening animation and the shine on a popped card'} right={<Switch on={s.fx} onChange={(v) => set({ fx: v })} label="Light effects" />} />
           <SRow icon={<Zap size={19} />} title="Reduce motion" sub="Calmer animations, saves battery" right={<Switch on={s.reduceMotion} onChange={(v) => set({ reduceMotion: v })} label="Reduce motion" />} />
           <SRow icon={<Vibrate size={19} />} title="Vibration feedback" sub="Tiny buzz on taps (Android)" right={<Switch on={s.haptics} onChange={(v) => set({ haptics: v })} label="Haptics" />} />
         </Group>

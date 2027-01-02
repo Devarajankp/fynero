@@ -73,7 +73,7 @@ function Rosette({ n, r, off, secs, reverse, op }: { n: number; r: number; off: 
   );
 }
 
-function LockBackdrop() {
+export function LockBackdrop() {
   return (
     <div className="lock-bg" aria-hidden>
       <svg viewBox="0 0 400 400">

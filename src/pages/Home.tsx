@@ -48,7 +48,9 @@ export function Home() {
   const open = useUI((s) => s.open);
   const d = useDerived();
   const [savSort, setSavSort] = useState<SortKey>('manual');
-  const [pop, setPop] = useState<string | null>(null);
+  const pop = useUI((s) => s.pop?.id ?? null);
+  const setPop = useUI((s) => s.setPop);
+  const sheetOpen = useUI((s) => !!s.sheet);
   const [all, setAll] = useState(false);
 
   const live = useMemo(() => accounts.filter((a) => !a.archived), [accounts]);
@@ -202,7 +204,7 @@ export function Home() {
           </div>
         </div>
       )}
-      <AnimatePresence>{pop && <CardPopout key={pop} id={pop} onClose={() => setPop(null)} />}</AnimatePresence>
+      <AnimatePresence>{pop && !sheetOpen && <CardPopout key={pop} id={pop} onClose={() => setPop(null)} />}</AnimatePresence>
       <AnimatePresence>{all && <AllCards accounts={list} index={idx} onPick={(i) => setSelected(list[i].id)} onClose={() => setAll(false)} />}</AnimatePresence>
     </div>
   );

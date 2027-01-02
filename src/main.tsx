@@ -14,9 +14,10 @@ import './styles/arc-settings.css';
 import './styles/arc-people.css';
 import './styles/arc-desktop.css';
 import App from './App';
+import { Opening } from './components/Fx';
 import { watchForUpdates } from './lib/update';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById('root')!).render(<StrictMode><App /><Opening /></StrictMode>);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {

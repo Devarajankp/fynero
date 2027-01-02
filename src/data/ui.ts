@@ -23,6 +23,7 @@ export type Sheet =
   | { type: 'pin' }
   | { type: 'alerts' }
   | { type: 'calendar' }
+  | { type: 'shortcuts' }
   | null;
 
 export type HomeKind = 'credit' | 'savings';
@@ -39,6 +40,11 @@ interface UI {
   armWipe(on: boolean): void;
   dir: number; // slide direction for page transitions
   sheet: Sheet;
+  /** the card popped to the front, and which list it shows. It stays while a sheet is open, so closing the sheet goes back to it. */
+  pop: { id: string; list: 'billed' | 'unbilled' | null; from?: DOMRect | null } | null;
+  /** `from` = where the tapped card sits on screen, so it can rise from there */
+  setPop(id: string | null, from?: DOMRect): void;
+  setPopList(list: 'billed' | 'unbilled' | null): void;
   go(t: Tab): void;
   open(s: Sheet): void;
   close(): void;
@@ -60,6 +66,22 @@ function firstTab(): Tab {
   return t ?? 'home';
 }
 
+/**
+ * Phones only open the keyboard when something is focused during the tap itself, and the amount box does not exist yet then.
+ * So we focus a hidden number box in the tap; the sheet moves the focus to the amount box as it appears.
+ */
+function primeKeyboard() {
+  if (typeof document === 'undefined' || !window.matchMedia?.('(pointer: coarse)').matches) return;
+  const el = document.createElement('input');
+  el.inputMode = 'decimal';
+  el.setAttribute('aria-hidden', 'true');
+  el.tabIndex = -1;
+  el.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none';
+  document.body.appendChild(el);
+  el.focus({ preventScroll: true });
+  setTimeout(() => el.remove(), 800);
+}
+
 export const useUI = create<UI>((set, get) => ({
   tab: firstTab(),
   homeKind: readKind(),
@@ -68,12 +90,15 @@ export const useUI = create<UI>((set, get) => ({
   setHomeKind(k) { try { localStorage.setItem(KIND_KEY, k); } catch { /* ignore */ } set({ homeKind: k }); },
   dir: 0,
   sheet: null,
+  pop: null,
+  setPop(id, from) { set({ pop: id ? { id, list: null, from } : null }); },
+  setPopList(list) { const p = get().pop; if (p) set({ pop: { ...p, list } }); },
   go(t) {
     const cur = get().tab;
     if (t === cur) return;
-    set({ tab: t, dir: ORDER.indexOf(t) > ORDER.indexOf(cur) ? 1 : -1 });
+    set({ tab: t, pop: null, dir: ORDER.indexOf(t) > ORDER.indexOf(cur) ? 1 : -1 });
   },
-  open: (sheet) => set({ sheet }),
+  open: (sheet) => { if (sheet?.type === 'add') primeKeyboard(); set({ sheet }); },
   close: () => set({ sheet: null })
 }));
 

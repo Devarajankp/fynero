@@ -94,9 +94,30 @@ export function useShortcuts(onHelp: () => void) {
   useEffect(() => {
     const keys = ['home', 'cards', 'bills', 'credits', 'analytics', 'settings'] as const;
     const k = (e: KeyboardEvent) => {
+      const st = useStore.getState(), ui = useUI.getState();
+      const live = st.accounts.filter((a) => !a.archived);
+      const ready = st.phase === 'ready' && !st.locked && !ui.sheet;
+      const swap = () => {
+        if (!st.settings.features.savings || !live.some((a) => a.kind === 'savings')) return;
+        ui.setPop(null);
+        ui.go('home');
+        ui.setHomeKind(ui.tab === 'home' && ui.homeKind === 'savings' ? 'credit' : ui.tab === 'home' ? 'savings' : ui.homeKind);
+      };
+      // Ctrl+Tab and Ctrl+Shift+Tab. Only the installed app receives these; in a normal browser tab the browser keeps them.
+      if (e.key === 'Tab' && e.ctrlKey && !e.altKey && !e.metaKey) { if (ready) { e.preventDefault(); swap(); } return; }
       const el = e.target as HTMLElement;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (useStore.getState().phase !== 'ready' || useUI.getState().sheet) return;
+      if (!ready) return;
+      if (e.key.toLowerCase() === 's') { swap(); return; }
+      // "-" money out (spend / debit), "+" money in (payment on a card, credit on savings), for the card or account you are looking at
+      if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+        const acc = live.find((a) => a.id === (ui.pop?.id ?? st.selectedId)) ?? live[0];
+        if (!acc) return;
+        e.preventDefault();
+        const out = e.key === '-' || e.key === '_';
+        ui.open({ type: 'add', accountId: acc.id, kind: out ? 'expense' : acc.kind === 'credit' ? 'payment' : 'income' });
+        return;
+      }
       const n = Number(e.key);
       if (n >= 1 && n <= keys.length) { useUI.getState().go(keys[n - 1]); return; }
       if (e.key === '?') onHelp();
